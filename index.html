@@ -921,12 +921,12 @@ function refreshYTLang(){
 // ══════════════════════════════════════════
 // WEBCAMS (enlaces)
 // ══════════════════════════════════════════
-var curWZ=Object.keys(WZ)[0];
+var curWZ='AMERICAS';
 function buildWTabs(){
   var tabs=document.getElementById('wcam-tabs');
   Object.keys(WZ).forEach(function(z,i){
     var b=document.createElement('button');
-    b.className='wt'+(i===0?' on':''); b.textContent=z;
+    b.className='wt'+(z===curWZ?' on':''); b.textContent=z;
     b.onclick=function(){
       document.querySelectorAll('.wt').forEach(function(x){x.classList.remove('on');}); b.classList.add('on');
       curWZ=z; renderWcams();
