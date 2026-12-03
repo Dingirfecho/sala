@@ -37,6 +37,7 @@ body{background:var(--bg);color:var(--t1);font-family:var(--sans);font-size:13px
 .spill{display:flex;align-items:center;gap:5px;font-family:var(--mono);font-size:9px;}
 .dot{width:6px;height:6px;border-radius:50%;animation:blink 2s ease-in-out infinite;}
 .dot.r{background:var(--red);box-shadow:0 0 6px var(--red);}
+.dot.y{background:var(--yel);box-shadow:0 0 6px var(--yel);}
 .dot.g{background:var(--grn);box-shadow:0 0 6px var(--grn);}
 #defcon{font-family:var(--mono);font-size:10px;font-weight:600;background:var(--red);color:#fff;padding:2px 9px;border-radius:2px;letter-spacing:1px;}
 #top-right{margin-left:auto;display:flex;align-items:center;}
@@ -158,7 +159,9 @@ body{background:var(--bg);color:var(--t1);font-family:var(--sans);font-size:13px
 .ir-a{font-size:9px;width:10px;}
 
 /* FEED GRID */
-#feed-grid{display:grid;grid-template-columns:repeat(5,1fr);}
+#feed-grid{display:grid;grid-template-columns:repeat(6,1fr);}
+@media(max-width:1400px){#feed-grid{grid-template-columns:repeat(3,1fr);}}
+@media(max-width:800px){#feed-grid{grid-template-columns:1fr;}}
 .fc{border-right:1px solid var(--b2);display:flex;flex-direction:column;}
 .fc:last-child{border-right:none;}
 .fc-hdr{position:sticky;top:40px;z-index:600;padding:7px 10px;background:var(--s2);border-bottom:1px solid var(--b2);display:flex;align-items:center;gap:6px;}
@@ -198,6 +201,28 @@ body{background:var(--bg);color:var(--t1);font-family:var(--sans);font-size:13px
 .tk-i{margin-right:60px;cursor:pointer;transition:color .15s;}
 .tk-i:hover{color:var(--acc);}
 .tk-s{color:var(--red);margin-right:60px;}
+
+/* SUBSCRIBE */
+#sub-btn{font-family:var(--mono);font-size:9px;font-weight:600;letter-spacing:1px;color:#000;background:var(--acc);padding:4px 10px;border-radius:2px;margin-left:8px;white-space:nowrap;}
+#sub-btn:hover{filter:brightness(1.15);}
+#sub-modal{position:fixed;inset:0;z-index:5000;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;padding:16px;}
+#sub-modal.open{display:flex;}
+#sub-box{width:100%;max-width:400px;background:var(--s1);border:1px solid var(--b3);border-radius:4px;padding:18px 18px 16px;box-shadow:0 12px 60px rgba(0,0,0,.9);position:relative;}
+#sub-x{position:absolute;top:8px;right:10px;color:var(--t2);font-size:18px;line-height:1;}
+#sub-box h3{font-family:var(--cond);font-size:16px;font-weight:700;letter-spacing:1px;color:var(--acc);margin-bottom:4px;}
+#sub-box p.sub-d{font-size:11px;color:var(--t2);line-height:1.5;margin-bottom:12px;}
+.sub-f{display:block;margin-bottom:9px;}
+.sub-f span{display:block;font-family:var(--mono);font-size:8px;letter-spacing:2px;color:var(--t2);text-transform:uppercase;margin-bottom:3px;}
+.sub-f input[type=email],.sub-f input[type=text]{width:100%;background:var(--s2);border:1px solid var(--b3);color:var(--t1);font-family:var(--sans);font-size:12px;padding:7px 9px;border-radius:2px;outline:none;}
+.sub-f input:focus{border-color:var(--acc);}
+.sub-chk{display:flex;align-items:flex-start;gap:7px;font-size:11px;color:var(--t1);margin-bottom:6px;line-height:1.4;cursor:pointer;}
+.sub-chk input{margin-top:2px;accent-color:#00d4ff;}
+.sub-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0;}
+#sub-go{width:100%;margin-top:8px;font-family:var(--cond);font-size:12px;font-weight:700;letter-spacing:2px;color:#000;background:var(--acc);padding:9px;border-radius:2px;}
+#sub-go:disabled{opacity:.5;cursor:wait;}
+#sub-msg{font-family:var(--mono);font-size:10px;margin-top:9px;min-height:14px;line-height:1.5;}
+#sub-msg.ok{color:var(--grn);} #sub-msg.err{color:var(--red);}
+.sub-fine{font-size:9px;color:var(--t2);margin-top:8px;line-height:1.5;}
 </style>
 </head>
 <body>
@@ -209,21 +234,21 @@ body{background:var(--bg);color:var(--t1);font-family:var(--sans);font-size:13px
   <div class="vsep"></div>
   <div class="spill"><span class="dot r"></span><span style="color:var(--red)">LIVE</span></div>
   <div class="vsep"></div>
-  <div class="spill"><span class="dot g"></span><span style="color:var(--t2)" data-i18n="feeds_ok"></span></div>
+  <div class="spill"><span class="dot y" id="feeds-dot"></span><span style="color:var(--t2)" id="feeds-txt">FEEDS …</span></div>
   <div class="vsep"></div>
-  <span id="defcon">DEFCON 4</span>
-  <span style="font-family:var(--mono);font-size:10px;color:var(--t2)">22%</span>
+  <span id="defcon">—</span>
   <div id="top-right">
-    <div class="tkpi"><div class="tkv" style="color:var(--red)">18</div><div class="tkl" data-i18n="kpi_conflicts"></div></div>
-    <div class="tkpi"><div class="tkv" style="color:var(--yel)">47</div><div class="tkl" data-i18n="kpi_countries"></div></div>
-    <div class="tkpi"><div class="tkv" style="color:var(--grn)" id="alcnt">16</div><div class="tkl" data-i18n="kpi_alerts"></div></div>
-    <div class="tkpi"><div class="tkv" style="color:var(--acc)">892</div><div class="tkl" data-i18n="kpi_vessels"></div></div>
+    <div class="tkpi"><div class="tkv" style="color:var(--red)" id="kpi-conf">—</div><div class="tkl" data-i18n="kpi_conflicts"></div></div>
+    <div class="tkpi"><div class="tkv" style="color:var(--yel)" id="kpi-cty">—</div><div class="tkl" data-i18n="kpi_countries"></div></div>
+    <div class="tkpi"><div class="tkv" style="color:var(--grn)" id="alcnt">—</div><div class="tkl" data-i18n="kpi_alerts"></div></div>
+    <div class="tkpi"><div class="tkv" style="color:var(--acc)" id="kpi-news">—</div><div class="tkl" data-i18n="kpi_news"></div></div>
     <div id="clock">--:--:-- UTC</div>
     <div id="lang-toggle">
       <button class="lt-btn on" onclick="setLang('es')">ES</button>
       <div class="lt-sep"></div>
       <button class="lt-btn" onclick="setLang('en')">EN</button>
     </div>
+    <button id="sub-btn" onclick="openSub()" data-i18n="sub_btn"></button>
     <a id="bylink" href="https://www.fedeandino.com" target="_blank" rel="noopener">fedeandino.com ↗</a>
   </div>
 </div>
@@ -282,15 +307,15 @@ body{background:var(--bg);color:var(--t1);font-family:var(--sans);font-size:13px
   </div>
   <!-- WEBCAMS -->
   <div id="wcam-panel">
-    <div class="ph"><span class="ph-t" data-i18n="live_webcams"></span><span class="live-badge">● LIVE</span></div>
+    <div class="ph"><span class="ph-t" data-i18n="live_webcams"></span></div>
     <div id="wcam-tabs"></div>
     <div id="wcam-grid"></div>
   </div>
   <!-- AI -->
   <div id="ai-panel">
-    <div class="ph"><span class="ph-t">AI INSIGHTS</span><span class="live-badge">● LIVE</span></div>
+    <div class="ph"><span class="ph-t" data-i18n="ai_title"></span></div>
     <div class="ai-sec">
-      <div class="ai-sec-t">◉ WORLD BRIEF</div>
+      <div class="ai-sec-t">◉ BRIEF</div>
       <div class="ai-brief" id="ai-brief" data-i18n="ai_brief"></div>
     </div>
     <div class="ai-sec">
@@ -313,20 +338,64 @@ body{background:var(--bg);color:var(--t1);font-family:var(--sans);font-size:13px
   <div id="tk-track"><div id="tk-inner"></div></div>
 </div>
 
+
+<!-- SUBSCRIBE MODAL -->
+<div id="sub-modal" onclick="if(event.target===this)closeSub()">
+  <div id="sub-box" role="dialog" aria-modal="true" aria-labelledby="sub-h">
+    <button id="sub-x" onclick="closeSub()" aria-label="Cerrar">×</button>
+    <h3 id="sub-h" data-i18n="sub_title"></h3>
+    <p class="sub-d" data-i18n="sub_desc"></p>
+    <form id="sub-form" onsubmit="return submitSub(event)" novalidate>
+      <label class="sub-f"><span data-i18n="sub_email"></span><input type="email" id="sub-email" autocomplete="email" required></label>
+      <label class="sub-f"><span data-i18n="sub_name"></span><input type="text" id="sub-name" autocomplete="name" maxlength="120"></label>
+      <label class="sub-chk"><input type="checkbox" class="sub-topic" value="novedades" checked><span data-i18n="sub_t_news"></span></label>
+      <label class="sub-chk"><input type="checkbox" class="sub-topic" value="informes" checked><span data-i18n="sub_t_rep"></span></label>
+      <input type="text" id="sub-hp" class="sub-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <label class="sub-chk" style="margin-top:8px"><input type="checkbox" id="sub-consent"><span data-i18n="sub_consent"></span></label>
+      <button type="submit" id="sub-go" data-i18n="sub_go"></button>
+      <div id="sub-msg" role="status"></div>
+      <div class="sub-fine" data-i18n="sub_fine"></div>
+    </form>
+  </div>
+</div>
+
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 // ══════════════════════════════════════════
-// LANGUAGE SYSTEM
+// SALA — Siguiendo Atentamente Los Acontecimientos
+// Datos editoriales: DATA_REVIEW (revisión manual). Noticias: RSS en vivo.
 // ══════════════════════════════════════════
+var DATA_REVIEW = '2026-12-03';          // ← actualizar al revisar CONFLICTS / THEATERS / AI_BRIEF
+var STALE_DAYS  = 30;                    // un conflicto sin revisar hace más de N días se marca "dato antiguo"
+var REFRESH_MS  = 10 * 60 * 1000;        // refresco de feeds
 var LANG = 'es';
 
+// ══════════════════════════════════════════
+// LANGUAGE SYSTEM
+// ══════════════════════════════════════════
 var TR = {
+  sub_btn:   {es:"✉ SUSCRIBIRME", en:"✉ SUBSCRIBE"},
+  sub_title: {es:"SALA · Novedades e informes", en:"SALA · Updates & reports"},
+  sub_desc:  {es:"Recibí novedades del monitor y los informes periódicos de conflictos y geopolítica.", en:"Get monitor updates and periodic conflict and geopolitics reports."},
+  sub_email: {es:"Email", en:"Email"},
+  sub_name:  {es:"Nombre (opcional)", en:"Name (optional)"},
+  sub_t_news:{es:"Novedades del monitor", en:"Monitor updates"},
+  sub_t_rep: {es:"Informes periódicos", en:"Periodic reports"},
+  sub_consent:{es:"Acepto recibir estos emails. Puedo darme de baja cuando quiera.", en:"I agree to receive these emails. I can unsubscribe at any time."},
+  sub_go:    {es:"SUSCRIBIRME", en:"SUBSCRIBE"},
+  sub_fine:  {es:"Tu email se guarda solo para este envío. Cada mensaje incluirá un enlace para darte de baja.", en:"Your email is stored only for this mailing. Every message will include an unsubscribe link."},
+  sub_ok:    {es:"¡Listo! Ya estás suscripto/a.", en:"Done! You're subscribed."},
+  sub_bad:   {es:"Revisá el email y aceptá el consentimiento.", en:"Check your email and accept the consent box."},
+  sub_err:   {es:"No pudimos guardar tu suscripción. Probá de nuevo en unos minutos.", en:"We couldn't save your subscription. Please try again shortly."},
   tagline:          {es:"Siguiendo Atentamente Los Acontecimientos", en:"Following Events Closely"},
-  feeds_ok:         {es:"FEEDS OK", en:"FEEDS OK"},
   kpi_conflicts:    {es:"Conflictos", en:"Conflicts"},
   kpi_countries:    {es:"Países",    en:"Countries"},
-  kpi_alerts:       {es:"Alertas",   en:"Alerts"},
-  kpi_vessels:      {es:"Buques Desv.", en:"Diverted Ships"},
+  kpi_alerts:       {es:"Alertas 24h", en:"Alerts 24h"},
+  kpi_news:         {es:"Titulares", en:"Headlines"},
+  idx_label:        {es:"ÍNDICE GLOBAL", en:"GLOBAL INDEX"},
+  lvl_crit:         {es:"CRÍTICO", en:"CRITICAL"},
+  lvl_high:         {es:"ALTO", en:"HIGH"},
+  lvl_elev:         {es:"ELEVADO", en:"ELEVATED"},
   layers:           {es:"CAPAS",     en:"LAYERS"},
   r_global:         {es:"GLOBAL",    en:"GLOBAL"},
   r_europe:         {es:"EUROPA",    en:"EUROPE"},
@@ -336,33 +405,39 @@ var TR = {
   leg_monitoring:   {es:"Monitoreo", en:"Monitoring"},
   leg_naval:        {es:"Naval",     en:"Naval"},
   live_news:        {es:"NOTICIAS EN VIVO", en:"LIVE NEWS"},
-  live_webcams:     {es:"WEBCAMS EN VIVO",  en:"LIVE WEBCAMS"},
-  on_air:           {es:"● EN VIVO", en:"● ON AIR"},
-  tv_err_msg:       {es:"Canal no disponible\no no está en vivo ahora", en:"Channel unavailable\nor not currently live"},
-  tv_err_hint:      {es:"→ seleccioná otro canal", en:"→ select another channel"},
+  live_webcams:     {es:"CÁMARAS (ENLACES)",  en:"WEBCAMS (LINKS)"},
+  ai_title:         {es:"ANÁLISIS EDITORIAL", en:"EDITORIAL BRIEF"},
   strategic_posture:{es:"◉ POSTURA ESTRATÉGICA", en:"◉ STRATEGIC POSTURE"},
-  instability_title:{es:"◉ INESTABILIDAD POR PAÍS", en:"◉ INSTABILITY BY COUNTRY"},
-  ai_brief:         {
-    es:"Escalada MENA: Irán lanza misiles balísticos sobre Israel. Rusia intensifica drones sobre infraestructura ucraniana. Houthi mantiene presión en Mar Rojo. China realiza maniobras navales en el estrecho de Taiwán sin aviso previo.",
-    en:"MENA Escalation: Iran launches ballistic missiles at Israel. Russia intensifies drone campaign on Ukrainian energy infrastructure. Houthis maintain pressure on Red Sea shipping. China conducts unannounced naval exercises in Taiwan Strait."
-  },
+  instability_title:{es:"◉ INTENSIDAD POR PAÍS", en:"◉ INTENSITY BY COUNTRY"},
   tab_news:         {es:"NOTICIAS",  en:"NEWS"},
   tab_osint:        {es:"𝕏 OSINT",   en:"𝕏 OSINT"},
   tab_sources:      {es:"FUENTES",   en:"SOURCES"},
   pu_sources:       {es:"FUENTES",   en:"SOURCES"},
   pu_osint:         {es:"𝕏 OSINT",   en:"𝕏 OSINT"},
-  tv_open:          {es:"↗ {n} en YouTube", en:"↗ {n} on YouTube"},
-  tv_watch:         {es:"▶ VER {n}", en:"▶ WATCH {n}"},
-  ago:              {es:"hace {t}",  en:"{t} ago"},
-  x_unavail:        {es:"No disponible sin API Key de X.\n", en:"Unavailable without X API Key.\n"},
-  x_view:           {es:" en X ↗",  en:" on X ↗"},
+  upd:              {es:"ACTUALIZADO", en:"UPDATED"},
+  stale:            {es:"DATO ANTIGUO", en:"STALE DATA"},
+  loading:          {es:"Cargando titulares…", en:"Loading headlines…"},
+  snapshot:         {es:"Sin conexión a los feeds — mostrando snapshot del 03/12/2026", en:"Feeds unreachable — showing 03/12/2026 snapshot"},
+  en_note:          {es:"Titulares en su idioma original (inglés).", en:"Headlines in original language."},
+  empty_tf:         {es:"Sin titulares en este rango de tiempo.", en:"No headlines in this time range."},
+  x_note:           {es:"X no permite leer timelines sin API paga: abrí el perfil directamente.", en:"X does not allow timeline reads without a paid API: open the profile directly."},
+  x_open:           {es:"Abrir en X ↗", en:"Open on X ↗"},
+  tv_open:          {es:"Abrir ↗", en:"Open ↗"},
+  tv_back:          {es:"← canales", en:"← channels"},
+  vessels:          {es:"", en:""},
+  strait_lbl:       {es:"Paso estratégico", en:"Chokepoint"},
+  nuc_lbl:          {es:"Sitio nuclear", en:"Nuclear site"},
+  ly_conf:          {es:"ZONAS DE CONFLICTO", en:"CONFLICT ZONES"},
+  ly_nuc:           {es:"SITIOS NUCLEARES",   en:"NUCLEAR SITES"},
+  ly_choke:         {es:"PASOS ESTRATÉGICOS", en:"CHOKEPOINTS"},
+  ai_brief: {
+    es:"Revisión editorial del 03/12/2026. Golfo: EE.UU. e Irán se disputan Ormuz — bloqueo naval estadounidense a puertos iraníes, minas y petroleros dañados, conversaciones indirectas sin acuerdo. Ucrania: nuevos ataques rusos sobre Kyiv; las negociaciones siguen estancadas. Gaza: tregua frágil (la Junta de Paz advirtió riesgo de colapso); Israel aprobó un despliegue piloto de la Fuerza Internacional de Estabilización. Sudán: el Ejército gana terreno en Kordofán; EAU se retira del grupo de paz.",
+    en:"Editorial review of 03/12/2026. Gulf: the US and Iran contest Hormuz — US naval blockade of Iranian ports, mines and damaged tankers, indirect talks without a deal. Ukraine: fresh Russian strikes on Kyiv; negotiations remain stalled. Gaza: fragile truce (the Board of Peace warned of possible collapse); Israel approved a pilot deployment of the International Stabilization Force. Sudan: the army gains ground in Kordofan; the UAE leaves the peace group."
+  }
 };
 
-function t(key, vars) {
-  var s = (TR[key] && TR[key][LANG]) || key;
-  if (vars) Object.keys(vars).forEach(function(k){ s = s.replace('{'+k+'}', vars[k]); });
-  return s;
-}
+function t(key){ return (TR[key] && TR[key][LANG]) || key; }
+function L10(o){ return (o && typeof o==='object') ? (o[LANG]||o.en||o.es||'') : (o||''); }
 
 function applyLang() {
   document.documentElement.lang = LANG;
@@ -370,7 +445,6 @@ function applyLang() {
     var key = el.getAttribute('data-i18n');
     if (TR[key]) el.textContent = TR[key][LANG];
   });
-  // update language toggle buttons
   document.querySelectorAll('.lt-btn').forEach(function(btn) {
     btn.classList.toggle('on', btn.textContent.toLowerCase() === LANG);
   });
@@ -379,36 +453,178 @@ function applyLang() {
 function setLang(lang) {
   LANG = lang;
   applyLang();
-  // Rebuild dynamic sections that have translated content
+  buildLayers();
   rebuildTheaters();
   rebuildInstability();
   rebuildGrid();
   rebuildTicker();
   rebuildMap();
   refreshYTLang();
+  updateKPIs();
 }
 
 // ══════════════════════════════════════════
-// DATA
+// HELPERS
+// ══════════════════════════════════════════
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function safeUrl(u){ return /^https?:\/\//i.test(u||'') ? u : '#'; }
+function ageMin(ms){ var m=Math.floor((Date.now()-ms)/6e4); return (isNaN(m)||m<0)?0:m; }
+function ago(ms){ if(!ms||isNaN(ms)) return ''; var m=ageMin(ms); if(m<60)return m+'m'; if(m<1440)return Math.floor(m/60)+'h'; return Math.floor(m/1440)+'d'; }
+function agoStr(ms){ var a=ago(ms); if(!a) return ''; return LANG==='es' ? 'hace '+a : a+' ago'; }
+function fmtDate(iso){ var p=iso.split('-'); return p[2]+'/'+p[1]+'/'+p[0]; }
+function daysSince(iso){ return Math.floor((Date.now()-Date.parse(iso+'T12:00:00Z'))/864e5); }
+
+// ══════════════════════════════════════════
+// DATA — capas editoriales
 // ══════════════════════════════════════════
 var TC = {
   guerra: {f:'#e5334a', g:'rgba(229,51,74,.4)'},
   crisis: {f:'#e07030', g:'rgba(224,112,48,.4)'},
   tension:{f:'#d4b830', g:'rgba(212,184,48,.4)'},
   naval:  {f:'#00d4ff', g:'rgba(0,212,255,.4)'},
-  cyber:  {f:'#2ec87a', g:'rgba(46,200,122,.4)'},
   nuclear:{f:'#ff9100', g:'rgba(255,145,0,.4)'},
 };
 
+var CNAME = {
+  UA:{es:'Ucrania',en:'Ukraine'}, RU:{es:'Rusia',en:'Russia'}, IR:{es:'Irán',en:'Iran'}, IL:{es:'Israel',en:'Israel'},
+  US:{es:'EE.UU.',en:'USA'}, PS:{es:'Gaza',en:'Gaza'}, LB:{es:'Líbano',en:'Lebanon'}, YE:{es:'Yemen',en:'Yemen'},
+  SA:{es:'Arabia Saudita',en:'Saudi Arabia'}, SD:{es:'Sudán',en:'Sudan'}, TW:{es:'Taiwán',en:'Taiwan'}, CN:{es:'China',en:'China'},
+  AF:{es:'Afganistán',en:'Afghanistan'}, PK:{es:'Pakistán',en:'Pakistan'}, VE:{es:'Venezuela',en:'Venezuela'},
+  CD:{es:'RD Congo',en:'DR Congo'}, RW:{es:'Ruanda',en:'Rwanda'}, ML:{es:'Mali',en:'Mali'}, BF:{es:'Burkina Faso',en:'Burkina Faso'}, NE:{es:'Níger',en:'Niger'}
+};
+
+// tr: tendencia (↑ escala · → estable · ↓ desescala). upd: fecha de la última revisión de esa entrada.
+var CONFLICTS = [
+  {id:'ucrania', nm:{es:'Ucrania / Rusia', en:'Ukraine / Russia'}, tag:'guerra', int:93, tr:'→', lat:49, lng:32, upd:'2026-12-03', cc:['UA','RU'],
+   desc:{es:'Guerra de desgaste sin tregua. Rusia sigue atacando Kyiv y la red energética con drones y misiles; las negociaciones están estancadas y Moscú mantiene sus exigencias territoriales.',
+         en:'Attritional war with no truce. Russia keeps striking Kyiv and the energy grid with drones and missiles; talks are stalled and Moscow holds to its territorial demands.'},
+   lnk:[{l:'ISW',u:'https://understandingwar.org',c:'#7c55d4'},{l:'DeepStateMap',u:'https://deepstatemap.live',c:'#00d4ff'},{l:'Kyiv Independent',u:'https://kyivindependent.com',c:'#00d4ff'},{l:'LiveUAMap',u:'https://liveuamap.com',c:'#e5334a'},{l:'Oryx',u:'https://www.oryxspioenkop.com',c:'#2ec87a'},{l:'Sentinel',u:'https://apps.sentinel-hub.com/eo-browser/',c:'#7c55d4'}],
+   xl:['RALee85','UAWeapons','War_Mapper','GeoConfirmed','KofmanMichael']},
+
+  {id:'iran', nm:{es:'Irán – EE.UU. / Israel · Ormuz', en:'Iran – US / Israel · Hormuz'}, tag:'guerra', int:88, tr:'↑', lat:32, lng:53, upd:'2026-12-03', cc:['IR','IL','US'],
+   desc:{es:'Guerra iniciada en febrero de 2026 por EE.UU. e Israel. Bloqueo naval estadounidense a puertos iraníes y Ormuz restringido; conversaciones indirectas sin acuerdo. El 03/12 la Guardia Revolucionaria informó de otro petrolero dañado por una mina.',
+         en:'War begun in February 2026 by the US and Israel. US naval blockade of Iranian ports and Hormuz restricted; indirect talks without a deal. On 03/12 the IRGC reported another tanker hit by a sea mine.'},
+   lnk:[{l:'Al Jazeera',u:'https://www.aljazeera.com/tag/iran/',c:'#c4a029'},{l:'Iran Intl',u:'https://www.iranintl.com',c:'#09c'},{l:'IAEA',u:'https://www.iaea.org',c:'#7c55d4'},{l:'UKMTO',u:'https://www.ukmto.org',c:'#00b4d8'},{l:'CENTCOM',u:'https://www.centcom.mil',c:'#5a7a9a'},{l:'FlightRadar',u:'https://www.flightradar24.com',c:'#f60'}],
+   xl:['IntelCrab','OSINTdefender','KofmanMichael','TankerTrackers']},
+
+  {id:'gaza', nm:{es:'Gaza / Israel (tregua)', en:'Gaza / Israel (truce)'}, tag:'crisis', int:72, tr:'→', lat:31.4, lng:34.4, upd:'2026-12-03', cc:['PS','IL'],
+   desc:{es:'Tregua vigente desde el 10/10/2025 pero con ataques continuos; la Junta de Paz advirtió el 18/11 un posible colapso. Israel aprobó el 30/11 un despliegue piloto de la Fuerza Internacional de Estabilización. Un temporal inunda campamentos de desplazados.',
+         en:'Truce in place since 10/10/2025 but attacks continue; the Board of Peace warned on 18/11 of possible collapse. On 30/11 Israel approved a pilot deployment of the International Stabilization Force. A winter storm is flooding displacement camps.'},
+   lnk:[{l:'OCHA oPt',u:'https://www.ochaopt.org',c:'#00b4d8'},{l:'Al Jazeera',u:'https://www.aljazeera.com/tag/gaza/',c:'#c4a029'},{l:'MEE',u:'https://www.middleeasteye.net',c:'#09c'},{l:'ACLED',u:'https://acleddata.com',c:'#ff4081'},{l:'Crisis Group',u:'https://www.crisisgroup.org/middle-east-north-africa/east-mediterranean-mena/israelpalestine',c:'#00b4d8'}],
+   xl:['IntelCrab','OSINTdefender','MiddleEastEye','HawzhinOzodi']},
+
+  {id:'libano', nm:{es:'Líbano / Hezbollah', en:'Lebanon / Hezbollah'}, tag:'tension', int:58, tr:'→', lat:33.4, lng:35.7, upd:'2026-08-15', cc:['LB','IL'],
+   desc:{es:'Guerra desde el 02/03/2026 (cohetes de Hezbollah, bombardeos e invasión israelí). Tregua desde el 20/06; los ataques israelíes en el sur continúan. Último dato verificado: agosto.',
+         en:'War since 02/03/2026 (Hezbollah rockets, Israeli bombing and ground invasion). Truce since 20/06; Israeli strikes in the south continue. Last verified data: August.'},
+   lnk:[{l:'Al Jazeera',u:'https://www.aljazeera.com/tag/lebanon/',c:'#c4a029'},{l:'L\'Orient Today',u:'https://today.lorientlejour.com',c:'#09c'},{l:'ACLED',u:'https://acleddata.com',c:'#ff4081'}],
+   xl:['IntelCrab','OSINTdefender']},
+
+  {id:'marrojo', nm:{es:'Mar Rojo / Houthi', en:'Red Sea / Houthi'}, tag:'naval', int:70, tr:'→', lat:14, lng:43, upd:'2026-09-11', cc:['YE','SA'],
+   desc:{es:'Los Houthi capturaron en septiembre la isla de Mayún (Bab el-Mandeb) y un puerto del Mar Rojo, amenazando la ruta alternativa para exportaciones saudíes mientras Ormuz está restringido. Último dato verificado: septiembre.',
+         en:'In September the Houthis seized Mayun island (Bab el-Mandeb) and a Red Sea port, threatening the alternative route for Saudi exports while Hormuz is restricted. Last verified data: September.'},
+   lnk:[{l:'UKMTO',u:'https://www.ukmto.org',c:'#00b4d8'},{l:'MarineTraffic',u:'https://www.marinetraffic.com',c:'#00b4d8'},{l:'VesselFinder',u:'https://www.vesselfinder.com',c:'#0077b6'},{l:'EU Aspides',u:'https://eunavfor.eu/mission/eunavfor-aspides',c:'#7c55d4'}],
+   xl:['TankerTrackers','IntelCrab','OSINTdefender']},
+
+  {id:'sudan', nm:{es:'Sudán / SAF vs RSF', en:'Sudan / SAF vs RSF'}, tag:'guerra', int:85, tr:'→', lat:13.2, lng:30.2, upd:'2026-12-03', cc:['SD'],
+   desc:{es:'Guerra desde abril de 2023: ~150.000 muertos y más de 14 M de desplazados (Al Jazeera). El Ejército avanza en Kordofán occidental; riesgo de hambruna. El 03/12 los EAU se retiraron del grupo de paz.',
+         en:'War since April 2023: ~150,000 dead and over 14 M displaced (Al Jazeera). The army is advancing in West Kordofan; famine risk. On 03/12 the UAE withdrew from the peace group.'},
+   lnk:[{l:'ACLED',u:'https://acleddata.com/sudan-crisis/',c:'#ff4081'},{l:'OCHA',u:'https://www.unocha.org/sudan',c:'#00b4d8'},{l:'Yale HRL',u:'https://hrl.yale.edu',c:'#2ec87a'},{l:'Sudan War Monitor',u:'https://www.sudanwarmonitor.com',c:'#e07030'},{l:'Al Jazeera',u:'https://www.aljazeera.com/tag/sudan/',c:'#c4a029'}],
+   xl:['OSINTdefender','Conflicts','IntelCrab']},
+
+  {id:'taiwan', nm:{es:'Taiwán / Estrecho', en:'Taiwan / Strait'}, tag:'tension', int:60, tr:'→', lat:24.5, lng:121, upd:'2026-11-28', cc:['TW','CN'],
+   desc:{es:'Presión de zona gris: 33 salidas aéreas chinas el 28/11 (día de elecciones locales) y 232 en octubre con cinco patrullas de alistamiento (GMU TSM). Mayores ejercicios registrados: «Justice Mission-2025» (dic. 2025). Sin cerco formal confirmado en 2026.',
+         en:'Gray-zone pressure: 33 PLA sorties on 28/11 (local-election day) and 232 in October with five combat-readiness patrols (GMU TSM). Largest drills on record: "Justice Mission-2025" (Dec 2025). No formal encirclement confirmed in 2026.'},
+   lnk:[{l:'Taiwan MND',u:'https://www.mnd.gov.tw/english/',c:'#2ec87a'},{l:'GMU TSM',u:'https://tsm.schar.gmu.edu',c:'#7c55d4'},{l:'CSIS ChinaPower',u:'https://chinapower.csis.org',c:'#00b4d8'},{l:'FlightRadar',u:'https://www.flightradar24.com',c:'#f60'}],
+   xl:['IntelCrab','OSINTdefender']},
+
+  {id:'afgpak', nm:{es:'Afganistán – Pakistán', en:'Afghanistan – Pakistan'}, tag:'guerra', int:66, tr:'→', lat:33.5, lng:70, upd:'2026-11-12', cc:['AF','PK'],
+   desc:{es:'Choques fronterizos recurrentes entre fuerzas talibanes y pakistaníes (Torkham, Paktika, Waziristán); el 11/11 un ataque del TTP mató a 10 policías. Las conversaciones de Moscú terminaron sin acuerdo y el comercio bilateral se desplomó.',
+         en:'Recurring border clashes between Taliban and Pakistani forces (Torkham, Paktika, Waziristan); on 11/11 a TTP attack killed 10 police. Moscow talks ended without agreement and bilateral trade collapsed.'},
+   lnk:[{l:'Long War Journal',u:'https://www.longwarjournal.org',c:'#e07030'},{l:'Al Jazeera',u:'https://www.aljazeera.com/tag/pakistan/',c:'#c4a029'},{l:'ACLED',u:'https://acleddata.com',c:'#ff4081'}],
+   xl:['IntelCrab','OSINTdefender']},
+
+  {id:'venezuela', nm:{es:'Venezuela (post-Maduro)', en:'Venezuela (post-Maduro)'}, tag:'crisis', int:35, tr:'↓', lat:8, lng:-66, upd:'2026-11-24', cc:['VE','US'],
+   desc:{es:'EE.UU. capturó a Maduro el 03/01/2026; gobierna una administración interina (Delcy Rodríguez) bajo fuerte influencia de Washington. El 18/11 firmaron un acuerdo para restablecer lazos militares. Juicio a Maduro fijado para el 01/06/2027.',
+         en:'The US captured Maduro on 03/01/2026; an interim administration (Delcy Rodríguez) governs under strong Washington influence. On 18/11 they signed a deal to restore military ties. Maduro trial set for 01/06/2027.'},
+   lnk:[{l:'CRS',u:'https://www.congress.gov/crs-products',c:'#7c55d4'},{l:'CFR Tracker',u:'https://www.cfr.org/global-conflict-tracker/conflict/instability-venezuela',c:'#00b4d8'},{l:'Crisis Group',u:'https://www.crisisgroup.org/latin-america-caribbean/andes/venezuela',c:'#00b4d8'}],
+   xl:['IntelCrab','OSINTdefender']},
+
+  {id:'rdc', nm:{es:'RD Congo / M23', en:'DR Congo / M23'}, tag:'guerra', int:65, tr:'→', lat:-1.7, lng:29.2, upd:'2026-11-19', cc:['CD','RW'],
+   desc:{es:'Guerra en el este: el M23/AFC (apoyado por Ruanda) controla Goma desde 2025; tomó Uvira en dic. 2025 y luego se retiró. El marco de Doha avanza poco (2 de 8 protocolos firmados); sigue la lucha por zonas mineras y ejes logísticos.',
+         en:'Eastern war: the Rwanda-backed M23/AFC has held Goma since 2025; it took Uvira in Dec 2025 then withdrew. The Doha framework has stalled (2 of 8 protocols signed); fighting continues over mining areas and supply routes.'},
+   lnk:[{l:'CTP Africa File',u:'https://www.criticalthreats.org/briefs/africa-file',c:'#7c55d4'},{l:'IPIS',u:'https://ipisresearch.be',c:'#2ec87a'},{l:'ACLED',u:'https://acleddata.com',c:'#ff4081'}],
+   xl:['OSINTdefender','Conflicts']},
+
+  {id:'sahel', nm:{es:'Sahel (JNIM / ISSP)', en:'Sahel (JNIM / ISSP)'}, tag:'guerra', int:70, tr:'↑', lat:14, lng:0, upd:'2026-10-15', cc:['ML','BF','NE'],
+   desc:{es:'JNIM lanzó en febrero una ofensiva regional (Burkina Faso como principal frente) y chocó con el Estado Islámico Sahel en la triple frontera. Níger sufrió un intento de golpe en 2026 por las bajas ante los yihadistas. Último dato verificado: octubre.',
+         en:'JNIM launched a region-wide offensive in February (Burkina Faso main front) and clashed with Islamic State Sahel in the tri-border area. Niger saw a 2026 coup attempt over jihadist-inflicted losses. Last verified data: October.'},
+   lnk:[{l:'CTP Africa File',u:'https://www.criticalthreats.org/briefs/africa-file',c:'#7c55d4'},{l:'ACLED',u:'https://acleddata.com',c:'#ff4081'},{l:'Crisis Group',u:'https://www.crisisgroup.org/africa/sahel',c:'#00b4d8'}],
+   xl:['OSINTdefender','Conflicts','IntelCrab']},
+];
+
+// Capas de referencia estática (ubicación; NO indican estado actual)
+var NUC = [
+  {n:'Natanz',lat:33.72,lng:51.73},{n:'Fordow',lat:34.88,lng:50.99},{n:'Isfahan',lat:32.65,lng:51.67},
+  {n:'Bushehr',lat:28.83,lng:50.89},{n:'Dimona',lat:31.0,lng:35.15},{n:'Yongbyon',lat:39.8,lng:125.75},
+  {n:'Zaporizhzhia NPP',lat:47.51,lng:34.58}
+];
+var CHOKE = [
+  {n:'Ormuz / Hormuz',lat:26.57,lng:56.25},{n:'Bab el-Mandeb',lat:12.58,lng:43.33},{n:'Suez',lat:30.5,lng:32.34},
+  {n:'Estrecho de Taiwán / Taiwan Strait',lat:24.5,lng:119.5},{n:'Malaca / Malacca',lat:2.5,lng:101.5},{n:'Bósforo / Bosphorus',lat:41.12,lng:29.07}
+];
+
 var LAYERS_DEF = [
-  {id:'iran',   nm:'IRAN ATTACKS',      ico:'🎯', c:'#ff9100', on:true},
-  {id:'intel',  nm:'INTEL HOTSPOTS',    ico:'🔥', c:'#e5334a', on:true},
-  {id:'conf',   nm:'CONFLICT ZONES',    ico:'✖',  c:'#e5334a', on:true},
-  {id:'bases',  nm:'MILITARY BASES',    ico:'🏛',  c:'#5a7a9a', on:true},
-  {id:'nuc',    nm:'NUCLEAR SITES',     ico:'☢',  c:'#ff9100', on:true},
-  {id:'gamma',  nm:'GAMMA IRRADIATORS', ico:'⚠',  c:'#d4b830', on:false},
-  {id:'space',  nm:'SPACEPORTS',        ico:'🚀', c:'#7c55d4', on:false},
-  {id:'cables', nm:'UNDERSEA CABLES',   ico:'〰', c:'#00d4ff', on:false},
+  {id:'conf',  k:'ly_conf',  ico:'✖', c:'#e5334a', on:true},
+  {id:'nuc',   k:'ly_nuc',   ico:'☢', c:'#ff9100', on:true},
+  {id:'choke', k:'ly_choke', ico:'⚓', c:'#00d4ff', on:true},
+];
+
+var THEATERS = [
+  {n:{es:"Golfo / Ormuz",   en:"Gulf / Hormuz"},       sev:'CRIT', c:'#e5334a', trend:{es:"↑ minas y bloqueo",      en:"↑ mines and blockade"},
+   note:{es:"Bloqueo naval EE.UU., tráfico restringido", en:"US naval blockade, restricted traffic"}},
+  {n:{es:"Europa Oriental", en:"Eastern Europe"},      sev:'HIGH', c:'#e07030', trend:{es:"→ ataques sobre Kyiv",   en:"→ strikes on Kyiv"},
+   note:{es:"Negociaciones estancadas", en:"Talks stalled"}},
+  {n:{es:"Mar Rojo",        en:"Red Sea"},             sev:'HIGH', c:'#e07030', trend:{es:"→ presión Houthi",       en:"→ Houthi pressure"},
+   note:{es:"Isla de Mayún bajo control Houthi", en:"Mayun island under Houthi control"}},
+  {n:{es:"Indo-Pacífico",   en:"Indo-Pacific"},        sev:'MED',  c:'#d4b830', trend:{es:"→ zona gris",            en:"→ gray zone"},
+   note:{es:"Salidas aéreas PLA sostenidas", en:"Sustained PLA air sorties"}},
+];
+
+// Columnas de noticias: feeds RSS en vivo + snapshot de respaldo (03/12/2026)
+var SNAP_MS = Date.parse('2026-12-03T12:00:00Z');
+var FC = [
+  {id:'world', title:{es:'MUNDO', en:'WORLD'}, c:'#e5334a', cids:['ucrania','iran','sudan'],
+   feeds:[{n:'BBC WORLD',u:'https://feeds.bbci.co.uk/news/world/rss.xml'},{n:'AL JAZEERA',u:'https://www.aljazeera.com/xml/rss/all.xml'},{n:'GUARDIAN',u:'https://www.theguardian.com/world/rss'}],
+   snap:[
+    {s:'SNAPSHOT',t:{es:'Rubio advierte de un riesgo creciente de que la guerra en Ucrania se amplíe',en:'Rubio warns of growing risk of the Ukraine war widening'},u:'https://www.10things.news/p/10-things-global-news-3rd-december-48b'},
+    {s:'SNAPSHOT',t:{es:'Irán promete romper el bloqueo de EE.UU. mientras se profundiza su crisis económica',en:'Iran vows to break US blockade as its economic crisis deepens'},u:'https://www.10things.news/p/10-things-global-news-3rd-december-48b'}]},
+  {id:'americas', title:{es:'AMÉRICAS', en:'AMERICAS'}, c:'#00d4ff', cids:['venezuela'],
+   feeds:[{n:'BBC US/CAN',u:'https://feeds.bbci.co.uk/news/world/us_and_canada/rss.xml'},{n:'BBC LATAM',u:'https://feeds.bbci.co.uk/news/world/latin_america/rss.xml'},{n:'NPR',u:'https://feeds.npr.org/1001/rss.xml'}],
+   snap:[
+    {s:'SNAPSHOT',t:{es:'EE.UU. y Venezuela firman acuerdo para restablecer lazos militares (18/11)',en:'US and Venezuela sign deal to restore military ties (18/11)'},u:'https://www.wbtv.com/2026/11/18/us-venezuela-sign-deal-reestablish-military-ties-hegseth-says-visit-interim-leaders/'}]},
+  {id:'europa', title:{es:'EUROPA', en:'EUROPE'}, c:'#e07030', cids:['ucrania'],
+   feeds:[{n:'BBC EUROPE',u:'https://feeds.bbci.co.uk/news/world/europe/rss.xml'},{n:'GUARDIAN EU',u:'https://www.theguardian.com/world/europe-news/rss'},{n:'DW',u:'https://rss.dw.com/rdf/rss-en-world'}],
+   snap:[
+    {s:'SNAPSHOT',t:{es:'Ataques rusos sobre Kyiv dejan al menos cuatro muertos más durante la noche',en:'Russian attacks on Kyiv kill at least four more overnight'},u:'https://havanatimes.org/news/international-news-briefs-for-thursday-december-3-2026/'}]},
+  {id:'mena', title:{es:'MEDIO ORIENTE', en:'MIDDLE EAST'}, c:'#e07030', cids:['iran','gaza','libano','marrojo'],
+   feeds:[{n:'BBC ME',u:'https://feeds.bbci.co.uk/news/world/middle_east/rss.xml'},{n:'GUARDIAN ME',u:'https://www.theguardian.com/world/middleeast/rss'},{n:'FRANCE24 ME',u:'https://www.france24.com/en/middle-east/rss'}],
+   snap:[
+    {s:'SNAPSHOT',al:'ALERT',t:{es:'La Guardia Revolucionaria dice que otro petrolero explotó tras chocar con una mina en Ormuz',en:'IRGC says another oil tanker exploded after hitting a sea mine in Hormuz'},u:'https://havanatimes.org/news/international-news-briefs-for-thursday-december-3-2026/'},
+    {s:'SNAPSHOT',t:{es:'Un temporal inunda más de 20.000 carpas de desplazados en Gaza',en:'Winter storm floods more than 20,000 tents in Gaza'},u:'https://havanatimes.org/news/international-news-briefs-for-thursday-december-3-2026/'}]},
+  {id:'africa', title:{es:'ÁFRICA', en:'AFRICA'}, c:'#d4b830', cids:['sudan','rdc','sahel'],
+   feeds:[{n:'BBC AFRICA',u:'https://feeds.bbci.co.uk/news/world/africa/rss.xml'},{n:'GUARDIAN AFR',u:'https://www.theguardian.com/world/africa/rss'},{n:'FRANCE24 AFR',u:'https://www.france24.com/en/africa/rss'}],
+   snap:[
+    {s:'SNAPSHOT',t:{es:'Los EAU se retiran del grupo de paz para Sudán; la ONU alerta de riesgo de hambruna',en:'UAE withdraws from Sudan peace group; UN warns of famine risk'},u:'https://www.10things.news/p/10-things-global-news-3rd-december-48b'}]},
+  {id:'asia', title:{es:'ASIA', en:'ASIA'}, c:'#7c55d4', cids:['taiwan','afgpak'],
+   feeds:[{n:'BBC ASIA',u:'https://feeds.bbci.co.uk/news/world/asia/rss.xml'},{n:'GUARDIAN ASIA',u:'https://www.theguardian.com/world/asia-pacific/rss'},{n:'FRANCE24 ASIA',u:'https://www.france24.com/en/asia-pacific/rss'}],
+   snap:[
+    {s:'SNAPSHOT',t:{es:'Taiwán detecta 33 salidas aéreas chinas el día de las elecciones locales',en:'Taiwan detects 33 Chinese air sorties on local-election day'},u:'https://migflug.com/afterburner/?p=35626999'}]},
+];
+
+var GEN_LINKS = [
+  {l:'CFR Tracker',u:'https://www.cfr.org/global-conflict-tracker',c:'#7c55d4'},
+  {l:'Crisis Group',u:'https://www.crisisgroup.org/crisiswatch',c:'#00b4d8'},
+  {l:'ACLED',u:'https://acleddata.com',c:'#ff4081'}
 ];
 
 var YT = [
@@ -423,31 +639,19 @@ var YT = [
   {n:'AlArabiya', cid:'UCnUYZLuoy1rq1aVMwx4aTzw',  dir:'https://www.youtube.com/@AlArabiya/live'},
 ];
 
-
+// Cámaras: enlaces a directorios de webcams (las miniaturas son ilustrativas, no en vivo)
 var WZ = {
-  'IRAN ATTACKS':[
-    {loc:'TEHERÁN/TEHRAN', img:'https://images.unsplash.com/photo-1584551246679-0daf3d275d0f?w=400&h=225&fit=crop&auto=format', url:'https://www.windy.com/-Webcams/Iran/webcams'},
-    {loc:'TEL AVIV',       img:'https://images.unsplash.com/photo-1544948903-04a1e07e0fb1?w=400&h=225&fit=crop&auto=format', url:'https://www.windy.com/-Webcams/Israel/webcams'},
-    {loc:'JERUSALEM',      img:'https://images.unsplash.com/photo-1467043237213-65f2da53396f?w=400&h=225&fit=crop&auto=format', url:'https://www.windy.com/-Webcams/Israel/webcams'},
-    {loc:'BEIRUT',         img:'https://images.unsplash.com/photo-1570169044561-fa00f6ec8e8f?w=400&h=225&fit=crop&auto=format', url:'https://www.windy.com/-Webcams/Lebanon/webcams'},
-  ],
-  'ALL':[
-    {loc:'NEW YORK',  img:'https://images.unsplash.com/photo-1499092346589-b9b6be3e94b2?w=400&h=225&fit=crop&auto=format', url:'https://www.earthcam.com/usa/newyork/timessquare/'},
-    {loc:'LONDON',    img:'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=400&h=225&fit=crop&auto=format', url:'https://www.earthcam.com/world/england/london/'},
-    {loc:'TOKYO',     img:'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=400&h=225&fit=crop&auto=format', url:'https://www.earthcam.com/world/japan/tokyo/'},
-    {loc:'DUBAI',     img:'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=400&h=225&fit=crop&auto=format', url:'https://www.earthcam.com/world/unitedarabemirates/dubai/'},
-  ],
   'MIDEAST':[
-    {loc:'CAIRO',  img:'https://images.unsplash.com/photo-1553913861-c0fddf2619ee?w=400&h=225&fit=crop&auto=format', url:'https://www.windy.com/-Webcams/Egypt/webcams'},
-    {loc:'AMMAN',  img:'https://images.unsplash.com/photo-1580834341580-8c17a3a630ca?w=400&h=225&fit=crop&auto=format', url:'https://www.windy.com/-Webcams/Jordan/webcams'},
-    {loc:'BAGHDAD',img:'https://images.unsplash.com/photo-1568322445389-f64ac2515020?w=400&h=225&fit=crop&auto=format', url:'https://www.windy.com/-Webcams/Iraq/webcams'},
-    {loc:'TEHRAN', img:'https://images.unsplash.com/photo-1584551246679-0daf3d275d0f?w=400&h=225&fit=crop&auto=format', url:'https://www.windy.com/-Webcams/Iran/webcams'},
+    {loc:'TEHRAN',   img:'https://images.unsplash.com/photo-1584551246679-0daf3d275d0f?w=400&h=225&fit=crop&auto=format', url:'https://www.windy.com/-Webcams/Iran/webcams'},
+    {loc:'TEL AVIV', img:'https://images.unsplash.com/photo-1544948903-04a1e07e0fb1?w=400&h=225&fit=crop&auto=format', url:'https://www.windy.com/-Webcams/Israel/webcams'},
+    {loc:'BEIRUT',   img:'https://images.unsplash.com/photo-1570169044561-fa00f6ec8e8f?w=400&h=225&fit=crop&auto=format', url:'https://www.windy.com/-Webcams/Lebanon/webcams'},
+    {loc:'DUBAI',    img:'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=400&h=225&fit=crop&auto=format', url:'https://www.earthcam.com/world/unitedarabemirates/dubai/'},
   ],
   'EUROPE':[
     {loc:'KYIV',    img:'https://images.unsplash.com/photo-1561557944-6e7860d1a7eb?w=400&h=225&fit=crop&auto=format', url:'https://www.windy.com/-Webcams/Ukraine/webcams'},
     {loc:'BERLIN',  img:'https://images.unsplash.com/photo-1560969184-10fe8719e047?w=400&h=225&fit=crop&auto=format', url:'https://www.windy.com/-Webcams/Germany/webcams'},
     {loc:'WARSAW',  img:'https://images.unsplash.com/photo-1574643156929-51fa098b0394?w=400&h=225&fit=crop&auto=format', url:'https://www.windy.com/-Webcams/Poland/webcams'},
-    {loc:'MOSCOW',  img:'https://images.unsplash.com/photo-1513326738677-b964603b136d?w=400&h=225&fit=crop&auto=format', url:'https://www.windy.com/-Webcams/Russia/webcams'},
+    {loc:'LONDON',  img:'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=400&h=225&fit=crop&auto=format', url:'https://www.earthcam.com/world/england/london/'},
   ],
   'AMERICAS':[
     {loc:'WASHINGTON', img:'https://images.unsplash.com/photo-1501466044931-62695aada8e9?w=400&h=225&fit=crop&auto=format', url:'https://www.earthcam.com/usa/dc/'},
@@ -463,208 +667,154 @@ var WZ = {
   ],
 };
 
-var THEATERS = [
-  {n:{es:"Teatro Irán",      en:"Iran Theater"},        sev:'CRIT', c:'#e5334a', air:2, sea:2, ves:11, trend:{es:"→ estable",    en:"→ stable"}},
-  {n:{es:"Europa Oriental",  en:"Eastern Europe"},      sev:'HIGH', c:'#e07030', air:8, sea:0, ves:4,  trend:{es:"↑ escalando",  en:"↑ escalating"}},
-  {n:{es:"Mar Rojo",         en:"Red Sea"},             sev:'HIGH', c:'#e07030', air:1, sea:6, ves:18, trend:{es:"→ estable",    en:"→ stable"}},
-  {n:{es:"Indo-Pacífico",    en:"Indo-Pacific"},        sev:'MED',  c:'#d4b830', air:4, sea:3, ves:9,  trend:{es:"→ estable",    en:"→ stable"}},
+// ══════════════════════════════════════════
+// LIVE NEWS — RSS vía proxies CORS (rss2json → allorigins → corsproxy)
+// ══════════════════════════════════════════
+var NEWS = {};                 // id → {live:bool, items:[{s,t,u,ms,al}]}
+var FEEDSTAT = {ok:0, done:0, total:0};
+var TF_HOURS = 168;            // filtro de tiempo (7d por defecto)
+var colTab = {};               // id → índice de pestaña activa
+var colUI  = {};               // id → {content, badge, cnt}
+
+var PROXIES = [
+  function(u){ return {type:'r2j', url:'https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(u)}; },
+  function(u){ return {type:'xml', url:'https://api.allorigins.win/raw?url='+encodeURIComponent(u)}; },
+  function(u){ return {type:'xml', url:'https://corsproxy.io/?url='+encodeURIComponent(u)}; }
 ];
 
-var INSTABILITY = [
-  {n:'Ukraine',  v:90, c:'#e5334a', a:'→'}, {n:'Israel',  v:85, c:'#e5334a', a:'↑'},
-  {n:'Sudan',    v:82, c:'#e5334a', a:'↑'}, {n:'Iran',    v:76, c:'#d4b830', a:'↑'},
-  {n:'Yemen',    v:78, c:'#e07030', a:'→'}, {n:'Russia',  v:64, c:'#d4b830', a:'→'},
-  {n:'Myanmar',  v:68, c:'#d4b830', a:'→'}, {n:'Haiti',   v:71, c:'#d4b830', a:'→'},
-  {n:'Taiwan',   v:55, c:'#d4b830', a:'↑'}, {n:'N.Korea', v:60, c:'#d4b830', a:'→'},
-];
+function fetchTO(url, ms){
+  var ctl = ('AbortController' in window) ? new AbortController() : null;
+  var to = setTimeout(function(){ if(ctl) ctl.abort(); }, ms);
+  return fetch(url, ctl ? {signal:ctl.signal} : {}).then(function(r){
+    clearTimeout(to);
+    if(!r.ok) throw new Error('http '+r.status);
+    return r;
+  }, function(e){ clearTimeout(to); throw e; });
+}
 
-var CONFLICTS = [
-  {id:'ucrania', nm:{es:'Ucrania / Rusia',    en:'Ukraine / Russia'},
-   tag:'guerra',  int:95, lat:49,  lng:32,
-   desc:{es:'Frentes activos en Kursk, Zaporiyia y Donetsk. +620K bajas estimadas.',
-         en:'Active fronts in Kursk, Zaporizhzhia and Donetsk. +620K estimated casualties.'},
-   lnk:[{l:'ISW',u:'https://understandingwar.org',c:'#7c55d4'},{l:'DeepStateMap',u:'https://deepstatemap.live',c:'#00d4ff'},{l:'Kyiv Indep.',u:'https://kyivindependent.com',c:'#00d4ff'},{l:'LiveUAMap',u:'https://liveuamap.com',c:'#e5334a'},{l:'Oryx',u:'https://www.oryxspioenkop.com',c:'#2ec87a'},{l:'Sentinel',u:'https://apps.sentinel-hub.com/eo-browser/',c:'#7c55d4'}],
-   xl:['RALee85','UAWeapons','War_Mapper','GeoConfirmed','KofmanMichael']},
+function parseXMLFeed(xml, src){
+  var out=[];
+  try{
+    var doc=new DOMParser().parseFromString(xml,'text/xml');
+    if(doc.querySelector('parsererror')) return out;
+    doc.querySelectorAll('item,entry').forEach(function(n,i){
+      if(i>11) return;
+      var ti=n.querySelector('title'), li=n.querySelector('link'), pu=n.querySelector('pubDate,published,updated,date');
+      if(!ti) return;
+      var link=li?(li.getAttribute('href')||li.textContent||'').trim():'';
+      out.push({s:src, t:(ti.textContent||'').replace(/<[^>]+>/g,'').trim(), u:link, ms:pu?Date.parse(pu.textContent):NaN});
+    });
+  }catch(e){}
+  return out;
+}
 
-  {id:'gaza', nm:{es:'Gaza / Hamás / Israel',  en:'Gaza / Hamas / Israel'},
-   tag:'guerra',  int:90, lat:31.5,lng:34.5,
-   desc:{es:'Operaciones israelíes en Gaza. +47K bajas civiles. Crisis humanitaria.',
-         en:'Israeli operations in Gaza. +47K civilian casualties. Humanitarian crisis.'},
-   lnk:[{l:'MEE',u:'https://www.middleeasteye.net',c:'#09c'},{l:'Al Jazeera',u:'https://www.aljazeera.com',c:'#c4a029'},{l:'OCHA',u:'https://www.unocha.org/occupied-palestinian-territory',c:'#00b4d8'},{l:'ACLED',u:'https://acleddata.com',c:'#ff4081'},{l:'Bellingcat',u:'https://www.bellingcat.com',c:'#00d4ff'}],
-   xl:['IntelCrab','OSINTdefender','MiddleEastEye','HawzhinOzodi']},
+function loadFeed(feed){
+  var i=0;
+  function next(){
+    if(i>=PROXIES.length) return Promise.reject(new Error('all proxies failed'));
+    var p=PROXIES[i++](feed.u);
+    return fetchTO(p.url, 9000).then(function(r){
+      if(p.type==='r2j'){
+        return r.json().then(function(j){
+          if(j.status!=='ok'||!j.items||!j.items.length) throw new Error('bad rss2json');
+          return j.items.slice(0,12).map(function(it){
+            return {s:feed.n, t:String(it.title||'').replace(/<[^>]+>/g,'').trim(), u:it.link||'', ms:Date.parse(String(it.pubDate||'').replace(' ','T')+'Z')};
+          });
+        });
+      }
+      return r.text().then(function(x){
+        var items=parseXMLFeed(x, feed.n);
+        if(!items.length) throw new Error('empty feed');
+        return items;
+      });
+    }).catch(next);
+  }
+  return next();
+}
 
-  {id:'iran', nm:{es:'Irán – Israel – MENA',   en:'Iran – Israel – MENA'},
-   tag:'tension', int:82, lat:32,  lng:48,
-   desc:{es:'Ataques directos mutuos. AIEA: enriquecimiento iraní al 83.7%.',
-         en:'Direct mutual strikes. IAEA: Iranian enrichment at 83.7%.'},
-   lnk:[{l:'IAEA',u:'https://www.iaea.org',c:'#7c55d4'},{l:'MEE',u:'https://www.middleeasteye.net',c:'#09c'},{l:'Reuters',u:'https://www.reuters.com/world/middle-east/',c:'#f60'},{l:'FlightRadar',u:'https://www.flightradar24.com',c:'#f60'}],
-   xl:['KofmanMichael','IntelCrab','MiddleEastEye']},
+var ALERT_RE = /\b(kill(?:s|ed|ing)?|dead|deaths?|dies|strikes?|attacks?|missiles?|drones?|explosions?|blasts?|bomb(?:s|ing|ed)?|shell(?:ing|ed)?|siege|hostages?|massacre|invasion|casualties)\b/i;
+var MIL_RE   = /\b(navy|naval|warships?|carrier|troops|army|military|blockade|ceasefire|truce|sanctions)\b/i;
 
-  {id:'marrojo', nm:{es:'Mar Rojo / Houthi',   en:'Red Sea / Houthi'},
-   tag:'naval',   int:80, lat:14,  lng:43,
-   desc:{es:'892 buques desviados del Canal de Suez. Ataques con misiles y drones.',
-         en:'892 vessels diverted from Suez Canal. Missile and drone attacks ongoing.'},
-   lnk:[{l:'MarineTraffic',u:'https://www.marinetraffic.com',c:'#00b4d8'},{l:'VesselFinder',u:'https://www.vesselfinder.com',c:'#0077b6'},{l:'ADS-B',u:'https://www.adsbexchange.com',c:'#7c55d4'},{l:'The War Zone',u:'https://www.thedrive.com/the-war-zone',c:'#f60'}],
-   xl:['TankerTrackers','IntelCrab','OSINTdefender']},
+function flagItem(it){
+  if(it.al) return it;
+  if(ALERT_RE.test(it.t)) it.al='ALERT'; else if(MIL_RE.test(it.t)) it.al='MILITARY';
+  return it;
+}
 
-  {id:'sudan', nm:{es:'Sudán / SAF vs RSF',    en:'Sudan / SAF vs RSF'},
-   tag:'guerra',  int:85, lat:15.5,lng:32.5,
-   desc:{es:'SAF vs RSF. +150K muertos. 10.8M desplazados.',
-         en:'SAF vs RSF. +150K dead. 10.8M displaced.'},
-   lnk:[{l:'ACLED',u:'https://acleddata.com/sudan-crisis/',c:'#ff4081'},{l:'OCHA',u:'https://www.unocha.org/sudan',c:'#00b4d8'},{l:'Al Jazeera',u:'https://www.aljazeera.com/tag/sudan/',c:'#c4a029'}],
-   xl:['OSINTdefender','Conflicts','IntelCrab']},
+function finishColumn(col, items){
+  var seen={}, uniq=[];
+  items.forEach(function(it){
+    var k=it.t.toLowerCase().slice(0,80);
+    if(!it.t || seen[k]) return; seen[k]=1; uniq.push(flagItem(it));
+  });
+  uniq.sort(function(a,b){ return (isNaN(b.ms)?0:b.ms)-(isNaN(a.ms)?0:a.ms); });
+  NEWS[col.id]={live: uniq.length>0, items: uniq.length ? uniq.slice(0,14) : col.snap.map(function(s){ var c=Object.assign({},s); c.ms=SNAP_MS; return flagItem(c); })};
+  paintColumn(col.id);
+  rebuildTicker();
+  updateKPIs();
+}
 
-  {id:'taiwan', nm:{es:'Taiwán / DPRK / SCS',  en:'Taiwan / DPRK / SCS'},
-   tag:'tension', int:75, lat:27,  lng:120,
-   desc:{es:'Maniobras navales chinas. DPRK ICBM Hwasong-18. Disputas en SCS.',
-         en:'Chinese naval drills. DPRK Hwasong-18 ICBM. South China Sea disputes.'},
-   lnk:[{l:'FlightRadar',u:'https://www.flightradar24.com',c:'#f60'},{l:'38 North',u:'https://www.38north.org',c:'#ff9100'},{l:'MarineTraffic',u:'https://www.marinetraffic.com',c:'#00b4d8'}],
-   xl:['IntelCrab','MT_Anderson']},
+function refreshAll(){
+  FEEDSTAT={ok:0, done:0, total:0};
+  FC.forEach(function(col){ FEEDSTAT.total += col.feeds.length; });
+  updateKPIs();
+  FC.forEach(function(col){
+    var pending=col.feeds.length, collected=[];
+    col.feeds.forEach(function(f){
+      loadFeed(f).then(function(its){ FEEDSTAT.ok++; collected=collected.concat(its); })
+        .catch(function(){})
+        .then(function(){
+          FEEDSTAT.done++;
+          if(--pending===0) finishColumn(col, collected);
+          else updateKPIs();
+        });
+    });
+  });
+}
 
-  {id:'cyber', nm:{es:'Ciberguerra Global',    en:'Global Cyberwar'},
-   tag:'cyber',   int:77, lat:51,  lng:15,
-   desc:{es:'APT28/Sandworm activos contra infraestructura crítica occidental.',
-         en:'APT28/Sandworm active against Western critical infrastructure.'},
-   lnk:[{l:'CISA',u:'https://www.cisa.gov',c:'#2ec87a'},{l:'Mandiant',u:'https://www.mandiant.com/resources/blog',c:'#7c55d4'},{l:'AlienVault',u:'https://otx.alienvault.com',c:'#2ec87a'}],
-   xl:['IntelCrab','OSINTdefender']},
-];
+// ══════════════════════════════════════════
+// KPIs / TOPBAR (derivados de los datos, nada hardcodeado)
+// ══════════════════════════════════════════
+function globalIndex(){
+  var v=CONFLICTS.map(function(c){return c.int;}).sort(function(a,b){return b-a;}).slice(0,5);
+  return Math.round(v.reduce(function(a,b){return a+b;},0)/v.length);
+}
+function updateKPIs(){
+  var cty={}; CONFLICTS.forEach(function(c){ c.cc.forEach(function(x){cty[x]=1;}); });
+  document.getElementById('kpi-conf').textContent=CONFLICTS.length;
+  document.getElementById('kpi-cty').textContent=Object.keys(cty).length;
 
-var FC = [
-  {id:'world',  title:{es:'NOTICIAS MUNDO', en:'WORLD NEWS'},   c:'#e5334a',
-   xl:['IntelCrab','OSINTdefender','GeoConfirmed','Conflicts'],
-   news:[
-     {src:'BBC WORLD',   al:'ALERT',alc:'#e5334a',alb:'rgba(229,51,74,.2)',
-      t:{es:'9 muertos en ataque de misiles iraníes sobre Israel — escalada regional',
-         en:'9 killed in Iranian missile strike on Israel — regional escalation continues'}, ts:'2h'},
-     {src:'AP NEWS',     al:'ALERT',alc:'#e5334a',alb:'rgba(229,51,74,.2)',
-      t:{es:'EE.UU. e Israel preparan respuesta conjunta tras strikes iraníes sobre Tel Aviv',
-         en:'US and Israel prepare joint response after Iranian strikes on Tel Aviv'}, ts:'2h'},
-     {src:'REUTERS',     al:'',alc:'',alb:'',
-      t:{es:'Rusia lanza 83 drones Shahed sobre infraestructura energética ucraniana',
-         en:'Russia launches 83 Shahed drones targeting Ukrainian energy infrastructure'}, ts:'3h'},
-     {src:'AFP',         al:'',alc:'',alb:'',
-      t:{es:'Consejo de Seguridad ONU convoca sesión de emergencia por escalada en Oriente Medio',
-         en:'UN Security Council convenes emergency session over Middle East escalation'}, ts:'4h'},
-     {src:'THE GUARDIAN',al:'',alc:'',alb:'',
-      t:{es:'Petróleo Brent supera $94/barril tras cierre parcial del estrecho de Ormuz',
-         en:'Brent crude tops $94/barrel after partial closure of Strait of Hormuz'}, ts:'5h'},
-     {src:'DER SPIEGEL', al:'',alc:'',alb:'',
-      t:{es:'Alemania activa protocolo de emergencia energética ante posible corte iraní',
-         en:'Germany activates energy emergency protocol amid potential Iranian supply cut'}, ts:'6h'},
-   ]},
-  {id:'eeuu',   title:{es:'ESTADOS UNIDOS',  en:'UNITED STATES'}, c:'#00d4ff',
-   xl:['IntelCrab','KofmanMichael'],
-   news:[
-     {src:'NPR NEWS', al:'ALERT',alc:'#e5334a',alb:'rgba(229,51,74,.2)',
-      t:{es:'3 soldados americanos muertos en Siria — guerra EE.UU.-Israel vs Irán (día 2)',
-         en:'3 US soldiers killed in Syria — US-Israel vs Iran war enters day 2'}, ts:'12h'},
-     {src:'POLITICO', al:'',alc:'',alb:'',
-      t:{es:'Strikes iraníes podrían remodelar dinámica electoral — tercer candidato emerge',
-         en:'Iranian strikes could reshape electoral dynamics — third candidate emerges'}, ts:'3h'},
-     {src:'CNBC',     al:'',alc:'',alb:'',
-      t:{es:'Fed mantiene tasas pero advierte sobre inflación energética por conflicto MENA',
-         en:'Fed holds rates but warns of energy-driven inflation from MENA conflict'}, ts:'4h'},
-     {src:'PENTAGON', al:'MILITARY',alc:'#e07030',alb:'rgba(224,112,48,.2)',
-      t:{es:'Pentágono despliega segundo portaaviones al Mediterráneo oriental — USS Nimitz',
-         en:'Pentagon deploys second carrier strike group to eastern Mediterranean — USS Nimitz'}, ts:'5h'},
-     {src:'WAPO',     al:'',alc:'',alb:'',
-      t:{es:'Congreso debatirá autorización de uso de fuerza contra Irán la próxima semana',
-         en:'Congress to debate authorization for use of military force against Iran next week'}, ts:'7h'},
-   ]},
-  {id:'europa', title:{es:'EUROPA',          en:'EUROPE'},        c:'#e07030',
-   xl:['GeoConfirmed','OSINTdefender'],
-   news:[
-     {src:'DW NEWS',    al:'ALERT',alc:'#e5334a',alb:'rgba(229,51,74,.2)',
-      t:{es:'Talibán afgano reporta ataque de jets pakistaníes sobre Kabul — dos muertos',
-         en:'Afghan Taliban reports Pakistani jet attack on Kabul — two killed'}, ts:'2h'},
-     {src:'EURONEWS',   al:'',alc:'',alb:'',
-      t:{es:'Cancilleres europeos rechazan cambio de régimen en Irán pero juran proteger ciudadanos',
-         en:'European FMs reject regime change in Iran but vow to protect citizens'}, ts:'3h'},
-     {src:'LE MONDE',   al:'',alc:'',alb:'',
-      t:{es:'Francia activa reservas estratégicas de petróleo ante crisis en Ormuz',
-         en:'France activates strategic oil reserves amid Hormuz crisis'}, ts:'5h'},
-     {src:'THE TIMES',  al:'',alc:'',alb:'',
-      t:{es:'Reino Unido despliega HMS Diamond al Mediterráneo oriental en apoyo a OTAN',
-         en:'UK deploys HMS Diamond to eastern Mediterranean in NATO support role'}, ts:'6h'},
-     {src:'DER SPIEGEL',al:'',alc:'',alb:'',
-      t:{es:'DAX cae 4.2%, FTSE -3.8% ante recesión por crisis energética ligada a MENA',
-         en:'DAX falls 4.2%, FTSE -3.8% as MENA-linked energy crisis raises recession fears'}, ts:'7h'},
-   ]},
-  {id:'mena',   title:{es:'MEDIO ORIENTE',   en:'MIDDLE EAST'},   c:'#e07030',
-   xl:['IntelCrab','MiddleEastEye','HawzhinOzodi','TankerTrackers'],
-   news:[
-     {src:'THE WAR ZONE',al:'ALERT',alc:'#e5334a',alb:'rgba(229,51,74,.2)',
-      t:{es:'Guerra EE.UU.-Israel vs Irán entra en día dos — bombardeos sobre instalaciones nucleares',
-         en:'US-Israel vs Iran war enters day two — strikes on nuclear facilities'}, ts:'2h'},
-     {src:'THE WAR ZONE',al:'MILITARY',alc:'#e07030',alb:'rgba(224,112,48,.2)',
-      t:{es:'Misil PrSM de EE.UU. hace debut en combate real en teatro de Oriente Medio',
-         en:'US PrSM missile makes combat debut in Middle East theater'}, ts:'3h'},
-     {src:'GUARDIAN ME', al:'ALERT',alc:'#e5334a',alb:'rgba(229,51,74,.2)',
-      t:{es:'Trump dice guerra EE.UU.-Irán podría durar 4 semanas — muertos superan 200',
-         en:'Trump says US-Iran war could last 4 weeks — death toll exceeds 200'}, ts:'4h'},
-     {src:'AL JAZEERA',  al:'',alc:'',alb:'',
-      t:{es:'OCHA: 500.000 civiles desplazados en 24h en Gaza norte — corredor bloqueado',
-         en:'OCHA: 500,000 civilians displaced in 24h in northern Gaza — corridor blocked'}, ts:'5h'},
-     {src:'HAARETZ',     al:'',alc:'',alb:'',
-      t:{es:'Gabinete israelí debate respuesta a ataques desde Yemen, Líbano e Irak simultáneos',
-         en:'Israeli war cabinet debates response to simultaneous attacks from Yemen, Lebanon, Iraq'}, ts:'6h'},
-   ]},
-  {id:'africa', title:{es:'ÁFRICA',           en:'AFRICA'},        c:'#d4b830',
-   xl:['OSINTdefender','Conflicts','IntelCrab'],
-   news:[
-     {src:'BBC AFRICA',  al:'ALERT',alc:'#e5334a',alb:'rgba(229,51,74,.2)',
-      t:{es:'Al menos 5 muertos en ataque RSF en Jartum Norte — combates intensos confirmados',
-         en:'At least 5 killed in RSF attack on North Khartoum — intense fighting confirmed'}, ts:'3h'},
-     {src:'ACLED',       al:'',alc:'',alb:'',
-      t:{es:'ACLED: 47 nuevos incidentes de violencia en Sudán en 48 horas — récord mensual',
-         en:'ACLED: 47 new violence incidents in Sudan in 48 hours — monthly record'}, ts:'5h'},
-     {src:'JANES',       al:'',alc:'',alb:'',
-      t:{es:'JNIM ataca convoy FAMA en Ségou (Mali) — 3 vehículos destruidos, 8 soldados',
-         en:'JNIM attacks FAMA convoy in Ségou (Mali) — 3 vehicles destroyed, 8 soldiers killed'}, ts:'7h'},
-     {src:'OCHA',        al:'',alc:'',alb:'',
-      t:{es:'Somalia: AMISOM pierde control de dos distritos ante avance de Al-Shabaab',
-         en:'Somalia: AMISOM loses control of two districts as Al-Shabaab advances'}, ts:'9h'},
-     {src:'CFR',         al:'',alc:'',alb:'',
-      t:{es:'Sahel: Burkina Faso, Mali y Níger registran récord de ataques yihadistas en 2026',
-         en:'Sahel: Burkina Faso, Mali and Niger record highest jihadist attack count of 2026'}, ts:'12h'},
-   ]},
-];
+  var totalItems=0, alerts=0, anyLive=false;
+  Object.keys(NEWS).forEach(function(id){
+    var n=NEWS[id]; if(!n.live) return; anyLive=true;
+    n.items.forEach(function(it){ totalItems++; if(it.al==='ALERT' && (isNaN(it.ms)||ageMin(it.ms)<=1440)) alerts++; });
+  });
+  document.getElementById('kpi-news').textContent = anyLive ? totalItems : '—';
+  document.getElementById('alcnt').textContent = anyLive ? alerts : CONFLICTS.filter(function(c){return c.int>=80;}).length;
 
-var TICKERS = [
-  {t:{es:'Irán lanza oleada de misiles balísticos sobre Israel — alerta en toda la región MENA',
-      en:'Iran launches ballistic missile barrage at Israel — MENA-wide alert issued'},
-   u:'https://www.middleeasteye.net'},
-  {t:{es:'Rusia lanza 83 drones Shahed en ataque nocturno sobre infraestructura energética ucraniana',
-      en:'Russia launches 83 Shahed drones in overnight attack on Ukrainian energy grid'},
-   u:'https://liveuamap.com'},
-  {t:{es:'China realiza ejercicios navales de 72h en estrecho de Taiwán sin aviso previo',
-      en:'China conducts unannounced 72h naval exercises in Taiwan Strait'},
-   u:'https://www.flightradar24.com'},
-  {t:{es:'Houthi reivindica ataque con misil YJ-12 a portacontenedores en Bab el-Mandeb',
-      en:'Houthis claim YJ-12 missile strike on container ship in Bab el-Mandeb'},
-   u:'https://www.marinetraffic.com'},
-  {t:{es:'AIEA: reservas iraníes de uranio al 83.7% — ONU convoca sesión de emergencia',
-      en:'IAEA: Iranian uranium stockpiles at 83.7% — UN convenes emergency session'},
-   u:'https://www.iaea.org'},
-  {t:{es:'CISA: APT28 activo en redes de infraestructura crítica de 6 países occidentales',
-      en:'CISA: APT28 active on critical infrastructure networks in 6 Western nations'},
-   u:'https://www.cisa.gov'},
-  {t:{es:'Brent supera $94/barril tras cierre parcial del estrecho de Ormuz',
-      en:'Brent crude tops $94/barrel after partial closure of Strait of Hormuz'},
-   u:'https://www.reuters.com'},
-  {t:{es:'DPRK lanza tercer ICBM Hwasong-18 del año — trayectoria al Pacífico norte',
-      en:'DPRK launches third Hwasong-18 ICBM of the year — trajectory toward North Pacific'},
-   u:'https://www.38north.org'},
-];
+  var gi=globalIndex();
+  var lvl = gi>=85 ? 'lvl_crit' : gi>=70 ? 'lvl_high' : 'lvl_elev';
+  var d=document.getElementById('defcon');
+  d.textContent=t('idx_label')+' '+gi+' · '+t(lvl);
+  d.style.background = gi>=85 ? 'var(--red)' : gi>=70 ? 'var(--ora)' : 'var(--yel)';
+
+  var pill=document.getElementById('feeds-txt'), dot=document.getElementById('feeds-dot');
+  if(FEEDSTAT.done<FEEDSTAT.total && FEEDSTAT.done===0){
+    pill.textContent='FEEDS …'; dot.className='dot y';
+  } else {
+    pill.textContent='FEEDS '+FEEDSTAT.ok+'/'+FEEDSTAT.total;
+    dot.className='dot '+(FEEDSTAT.ok===FEEDSTAT.total?'g':FEEDSTAT.ok>0?'y':'r');
+  }
+}
 
 // ══════════════════════════════════════════
 // MAP
 // ══════════════════════════════════════════
-var leafMap, mk={}, aL={};
+var leafMap, gConf, gNuc, gChoke, aL={};
 LAYERS_DEF.forEach(function(l){ aL[l.id]=l.on; });
 
 function mkIcon(tag,int){
-  var tc=TC[tag]||TC.tension, sz=Math.max(10,Math.min(20,Math.round(10+(int-40)/60*10))), h=sz/2, sq=(tag==='naval'||tag==='cyber');
+  var tc=TC[tag]||TC.tension, sz=Math.max(10,Math.min(20,Math.round(10+(int-40)/60*10))), h=sz/2, sq=(tag==='naval');
   return L.divIcon({
     html:"<div style='position:relative;width:"+sz+"px;height:"+sz+"px'>"+
       "<div style='position:absolute;top:-"+h+"px;left:-"+h+"px;width:"+(sz*2)+"px;height:"+(sz*2)+"px;border:1px solid "+tc.f+";opacity:.22;animation:ring 3s ease-out infinite;"+(sq?'border-radius:2px':'border-radius:50%')+"'></div>"+
@@ -675,43 +825,64 @@ function mkIcon(tag,int){
 
 function mkPopup(c){
   var tc=TC[c.tag]||TC.tension;
-  var ls=c.lnk.map(function(x){return"<a class='pu-chip' href='"+x.u+"' target='_blank' rel='noopener' style='color:"+x.c+";border-color:"+x.c+"40;background:"+x.c+"10'>"+x.l+"</a>";}).join('');
-  var xs=c.xl.map(function(h){return"<a class='pu-xl' href='https://x.com/"+h+"' target='_blank' rel='noopener'>@"+h+"</a>";}).join('');
-  return "<div class='pu-t' style='color:"+tc.f+"'>"+(c.nm[LANG]||c.nm.en)+"</div>"+
-    "<span class='pu-b' style='color:"+tc.f+";border:1px solid "+tc.f+"50'>"+c.tag.toUpperCase()+" &nbsp;"+c.int+"/100</span>"+
-    "<div class='pu-d'>"+(c.desc[LANG]||c.desc.en)+"</div>"+
+  var ls=c.lnk.map(function(x){return"<a class='pu-chip' href='"+esc(safeUrl(x.u))+"' target='_blank' rel='noopener' style='color:"+x.c+";border-color:"+x.c+"40;background:"+x.c+"10'>"+esc(x.l)+"</a>";}).join('');
+  var xs=c.xl.map(function(h){return"<a class='pu-xl' href='https://x.com/"+esc(h)+"' target='_blank' rel='noopener'>@"+esc(h)+"</a>";}).join('');
+  var old=daysSince(c.upd)>STALE_DAYS;
+  return "<div class='pu-t' style='color:"+tc.f+"'>"+esc(L10(c.nm))+"</div>"+
+    "<span class='pu-b' style='color:"+tc.f+";border:1px solid "+tc.f+"50'>"+c.tag.toUpperCase()+" &nbsp;"+c.int+"/100 &nbsp;"+c.tr+"</span>"+
+    "<div class='pu-d'>"+esc(L10(c.desc))+"</div>"+
+    "<div class='pu-lbl'>"+t('upd')+" "+fmtDate(c.upd)+(old?" · <span style='color:var(--yel)'>"+t('stale')+"</span>":"")+"</div>"+
     "<div class='pu-lbl'>"+t('pu_sources')+"</div><div class='pu-chips'>"+ls+"</div>"+
     "<div class='pu-lbl' style='color:#1d9bf0;margin-top:4px'>"+t('pu_osint')+"</div><div class='pu-chips'>"+xs+"</div>";
 }
 
 function drawMap(){
-  for(var k in mk) leafMap.removeLayer(mk[k]);
-  mk={};
+  [gConf,gNuc,gChoke].forEach(function(g){ g.clearLayers(); });
   CONFLICTS.forEach(function(c){
     var tc=TC[c.tag]||TC.tension;
-    var m=L.marker([c.lat,c.lng],{icon:mkIcon(c.tag,c.int)}).addTo(leafMap);
-    L.circle([c.lat,c.lng],{radius:65000+c.int*5000,color:tc.f,fillColor:tc.f,fillOpacity:.04,opacity:.13,weight:1}).addTo(leafMap);
+    var m=L.marker([c.lat,c.lng],{icon:mkIcon(c.tag,c.int)});
     m.bindPopup(mkPopup(c),{maxWidth:285});
-    mk[c.id]=m;
+    gConf.addLayer(m);
+    gConf.addLayer(L.circle([c.lat,c.lng],{radius:65000+c.int*5000,color:tc.f,fillColor:tc.f,fillOpacity:.04,opacity:.13,weight:1,interactive:false}));
+  });
+  NUC.forEach(function(n){
+    gNuc.addLayer(L.marker([n.lat,n.lng],{icon:L.divIcon({html:"<div style='font-size:13px;line-height:13px;color:#ff9100;text-shadow:0 0 6px rgba(255,145,0,.7)'>☢</div>",iconSize:[13,13],iconAnchor:[7,7],className:''})})
+      .bindPopup("<div class='pu-t' style='color:#ff9100'>"+esc(n.n)+"</div><div class='pu-lbl'>"+t('nuc_lbl')+"</div>"));
+  });
+  CHOKE.forEach(function(n){
+    gChoke.addLayer(L.marker([n.lat,n.lng],{icon:L.divIcon({html:"<div style='font-size:13px;line-height:13px;color:#00d4ff;text-shadow:0 0 6px rgba(0,212,255,.7)'>⚓</div>",iconSize:[13,13],iconAnchor:[7,7],className:''})})
+      .bindPopup("<div class='pu-t' style='color:#00d4ff'>"+esc(n.n)+"</div><div class='pu-lbl'>"+t('strait_lbl')+"</div>"));
   });
 }
-
-function rebuildMap(){ drawMap(); }
+function applyLayers(){
+  [['conf',gConf],['nuc',gNuc],['choke',gChoke]].forEach(function(p){
+    if(aL[p[0]]){ if(!leafMap.hasLayer(p[1])) leafMap.addLayer(p[1]); }
+    else if(leafMap.hasLayer(p[1])) leafMap.removeLayer(p[1]);
+  });
+}
+function rebuildMap(){ if(leafMap){ drawMap(); applyLayers(); } }
 function flyTo(ll,z){ leafMap.flyTo(ll,z,{duration:1.2}); }
-function setTF(btn){ document.querySelectorAll('.tf').forEach(function(b){b.classList.remove('on');}); btn.classList.add('on'); }
+function setTF(btn){
+  document.querySelectorAll('.tf').forEach(function(b){b.classList.remove('on');}); btn.classList.add('on');
+  var m={'1h':1,'6h':6,'24h':24,'48h':48,'7d':168,'ALL':1e9};
+  TF_HOURS=m[btn.textContent.trim()]||168;
+  FC.forEach(function(c){ paintColumn(c.id); });
+  rebuildTicker();
+}
 
 function initMap(){
-  leafMap=L.map('map',{center:[22,20],zoom:2,zoomControl:true,attributionControl:false,minZoom:2,maxZoom:12});
+  leafMap=L.map('map',{center:[25,30],zoom:2,zoomControl:true,attributionControl:false,minZoom:2,maxZoom:12});
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18}).addTo(leafMap);
-  drawMap();
+  gConf=L.layerGroup(); gNuc=L.layerGroup(); gChoke=L.layerGroup();
+  drawMap(); applyLayers();
 }
 
 function buildLayers(){
-  var el=document.getElementById('layers-list');
+  var el=document.getElementById('layers-list'); el.innerHTML='';
   LAYERS_DEF.forEach(function(l){
     var row=document.createElement('div'); row.className='ly-row';
-    row.innerHTML="<div class='ly-cb"+(l.on?' on':'')+"' id='lcb-"+l.id+"'></div><span class='ly-ico'>"+l.ico+"</span><span class='ly-lbl' style='color:"+l.c+"'>"+l.nm+"</span>";
-    row.onclick=function(){ aL[l.id]=!aL[l.id]; document.getElementById('lcb-'+l.id).classList.toggle('on',aL[l.id]); };
+    row.innerHTML="<div class='ly-cb"+(aL[l.id]?' on':'')+"' id='lcb-"+l.id+"'></div><span class='ly-ico'>"+l.ico+"</span><span class='ly-lbl' style='color:"+l.c+"'>"+esc(t(l.k))+"</span>";
+    row.onclick=function(){ aL[l.id]=!aL[l.id]; document.getElementById('lcb-'+l.id).classList.toggle('on',aL[l.id]); applyLayers(); };
     el.appendChild(row);
   });
 }
@@ -723,52 +894,32 @@ function initYT(){
   var grid=document.getElementById('tv-channels');
   var iframe=document.getElementById('tv-iframe');
   var backBtn=document.getElementById('tv-back');
-
   YT.forEach(function(ch){
     var row=document.createElement('div'); row.className='tv-ch-row';
     row.innerHTML=
       '<span class="tv-ch-play">▶ LIVE</span>'+
-      '<span class="tv-ch-name">'+ch.n+'</span>'+
-      '<a class="tv-ch-open" href="'+ch.dir+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">'+
-        (LANG==='es'?'Abrir ↗':'Open ↗')+'</a>';
+      '<span class="tv-ch-name">'+esc(ch.n)+'</span>'+
+      '<a class="tv-ch-open" href="'+esc(ch.dir)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">'+t('tv_open')+'</a>';
     row.onclick=function(){
-      // Try embed
-      row.classList.add('loading');
-      iframe.src='https://www.youtube.com/embed/live_stream?channel='+ch.cid+
-        '&autoplay=1&mute=1&rel=0&modestbranding=1';
-      grid.style.display='none';
-      iframe.style.display='block';
-      backBtn.style.display='block';
-      backBtn.textContent=LANG==='es'?'← canales':'← channels';
-      // If embed fails after 4s (black screen / blocked), go back to grid
-      clearTimeout(window._ytTimeout);
-      window._ytTimeout=setTimeout(function(){
-        if(iframe.style.display==='block'){
-          // iframe loaded something — keep it
-        }
-      }, 4000);
+      iframe.src='https://www.youtube.com/embed/live_stream?channel='+ch.cid+'&autoplay=1&mute=1&rel=0&modestbranding=1';
+      grid.style.display='none'; iframe.style.display='block'; backBtn.style.display='block';
+      backBtn.textContent=t('tv_back');
     };
     grid.appendChild(row);
   });
-
   backBtn.onclick=function(){
     iframe.style.display='none'; iframe.src='';
-    backBtn.style.display='none';
-    grid.style.display='flex';
-    document.querySelectorAll('.tv-ch-row').forEach(function(r){r.classList.remove('loading');});
+    backBtn.style.display='none'; grid.style.display='flex';
   };
 }
-// Called by setLang — refresh "Open/Abrir" text
 function refreshYTLang(){
-  document.querySelectorAll('.tv-ch-open').forEach(function(a){
-    a.textContent=LANG==='es'?'Abrir ↗':'Open ↗';
-  });
+  document.querySelectorAll('.tv-ch-open').forEach(function(a){ a.textContent=t('tv_open'); });
   var b=document.getElementById('tv-back');
-  if(b&&b.style.display!=='none') b.textContent=LANG==='es'?'← canales':'← channels';
+  if(b&&b.style.display!=='none') b.textContent=t('tv_back');
 }
 
 // ══════════════════════════════════════════
-// WEBCAMS
+// WEBCAMS (enlaces)
 // ══════════════════════════════════════════
 var curWZ=Object.keys(WZ)[0];
 function buildWTabs(){
@@ -791,148 +942,128 @@ function renderWcams(){
     var img=document.createElement('img'); img.alt=cam.loc; img.loading='lazy'; img.src=cam.img;
     img.onerror=function(){ d.classList.add('dead'); img.style.display='none'; };
     var lbl=document.createElement('div'); lbl.className='wc-lbl';
-    lbl.innerHTML="<span class='wc-dot'></span>"+cam.loc;
+    lbl.textContent=cam.loc+' ↗';
     d.onclick=function(){ window.open(cam.url,'_blank','noopener'); };
     d.appendChild(img); d.appendChild(lbl); g.appendChild(d);
   });
 }
 
 // ══════════════════════════════════════════
-// AI INSIGHTS
+// EDITORIAL PANEL
 // ══════════════════════════════════════════
 function rebuildTheaters(){
   var el=document.getElementById('theaters'); el.innerHTML='';
   THEATERS.forEach(function(th){
     var d=document.createElement('div'); d.className='ai-th'; d.style.borderLeftColor=th.c;
-    d.innerHTML="<div class='ai-th-t' style='color:"+th.c+"'>"+(th.n[LANG]||th.n.en)+
+    d.innerHTML="<div class='ai-th-t' style='color:"+th.c+"'>"+esc(L10(th.n))+
       "<span class='ai-crit' style='background:"+th.c+"'>"+th.sev+"</span></div>"+
-      "<div class='ai-row'>AIR ✈ <b>"+th.air+"</b> &nbsp; SEA ⚓ <b>"+th.sea+"</b> &nbsp; "+
-      (LANG==='es'?'BUQUES':'VESSELS')+" <b>"+th.ves+"</b></div>"+
-      "<div class='ai-row' style='color:"+th.c+"'>"+(th.trend[LANG]||th.trend.en)+"</div>";
+      "<div class='ai-row'>"+esc(L10(th.note))+"</div>"+
+      "<div class='ai-row' style='color:"+th.c+"'>"+esc(L10(th.trend))+"</div>";
     el.appendChild(d);
   });
 }
 
+// Intensidad por país = máxima intensidad de los conflictos donde participa
 function rebuildInstability(){
   var el=document.getElementById('instability'); el.innerHTML='';
-  INSTABILITY.forEach(function(d){
+  var by={};
+  CONFLICTS.forEach(function(c){ c.cc.forEach(function(cc){
+    if(!by[cc] || c.int>by[cc].v) by[cc]={v:c.int, a:c.tr, tag:c.tag};
+  }); });
+  var rows=Object.keys(by).map(function(k){ return {k:k, v:by[k].v, a:by[k].a, c:(TC[by[k].tag]||TC.tension).f}; })
+    .sort(function(a,b){return b.v-a.v;}).slice(0,12);
+  rows.forEach(function(d){
     var row=document.createElement('div'); row.className='ir';
-    row.innerHTML="<span class='ir-nm'>"+d.n+"</span>"+
+    row.innerHTML="<span class='ir-nm'>"+esc(L10(CNAME[d.k]))+"</span>"+
       "<div class='ir-bg'><div class='ir-fill' data-v='"+d.v+"' style='background:"+d.c+"'></div></div>"+
       "<span class='ir-v'>"+d.v+"</span><span class='ir-a' style='color:"+d.c+"'>"+d.a+"</span>";
     el.appendChild(row);
   });
-  setTimeout(function(){
-    document.querySelectorAll('.ir-fill').forEach(function(b){ b.style.width=b.dataset.v+'%'; });
-  }, 100);
-}
-
-// ══════════════════════════════════════════
-// X RSS
-// ══════════════════════════════════════════
-var xC={};
-function fetchX(h,el){
-  if(xC[h]){ renderX(xC[h],h,el); return; }
-  el.innerHTML="<div class='x-load'>Loading @"+h+"…</div>";
-  var rss='https://rsshub.app/x/user/'+h;
-  var px=['https://api.allorigins.win/get?url='+encodeURIComponent(rss),'https://corsproxy.io/?'+encodeURIComponent(rss)];
-  tryX(px,0,h,el);
-}
-function tryX(px,i,h,el){
-  if(i>=px.length){
-    el.innerHTML="<div class='x-fail'>"+(LANG==='es'?'No disponible sin API Key de X.':'Unavailable without X API Key.')+
-      "<br><a href='https://x.com/"+h+"' target='_blank' rel='noopener'>@"+h+(LANG==='es'?' en X ↗':' on X ↗')+"</a></div>";
-    return;
-  }
-  fetch(px[i]).then(function(r){return r.json();})
-    .then(function(d){
-      var xml=d.contents||'';
-      if(typeof xml==='string'&&xml.length>100){
-        var items=parseRSS(xml);
-        if(items.length){ xC[h]=items; renderX(items,h,el); return; }
-      }
-      throw 0;
-    }).catch(function(){ tryX(px,i+1,h,el); });
-}
-function parseRSS(xml){
-  var out=[];
-  try{
-    var doc=new DOMParser().parseFromString(xml,'text/xml');
-    doc.querySelectorAll('item,entry').forEach(function(n,i){
-      if(i>5) return;
-      var ti=n.querySelector('title'),li=n.querySelector('link'),pu=n.querySelector('pubDate,published,updated');
-      if(ti) out.push({
-        txt:(ti.textContent||'').replace(/<[^>]+>/g,'').trim().slice(0,220),
-        url:li?(li.textContent||li.getAttribute('href')||''):'',
-        time:pu?ago(new Date(pu.textContent)):''
-      });
-    });
-  }catch(e){}
-  return out;
-}
-function ago(d){ var m=Math.floor((Date.now()-d)/6e4); if(isNaN(m)||m<0)return''; if(m<60)return m+'m'; if(m<1440)return Math.floor(m/60)+'h'; return Math.floor(m/1440)+'d'; }
-function renderX(items,h,el){
-  el.innerHTML='';
-  items.forEach(function(item){
-    var d=document.createElement('div'); d.className='xi';
-    d.innerHTML="<div class='xi-top'><a class='xi-h' href='https://x.com/"+h+"' target='_blank' rel='noopener'>@"+h+"</a><span class='xi-t'>"+item.time+"</span></div>"+
-      "<div class='xi-txt'>"+item.txt+"</div>"+
-      (item.url?"<a class='xi-lnk' href='"+item.url+"' target='_blank' rel='noopener'>"+
-        (LANG==='es'?'Ver en X ↗':'View on X ↗')+"</a>":'');
-    el.appendChild(d);
-  });
+  setTimeout(function(){ document.querySelectorAll('.ir-fill').forEach(function(b){ b.style.width=b.dataset.v+'%'; }); }, 100);
 }
 
 // ══════════════════════════════════════════
 // FEED GRID
 // ══════════════════════════════════════════
+function colHandles(col){
+  var seen={}, out=[];
+  col.cids.forEach(function(id){
+    CONFLICTS.forEach(function(c){ if(c.id===id) c.xl.forEach(function(h){ if(!seen[h]){seen[h]=1; out.push(h);} }); });
+  });
+  return out;
+}
+function colLinks(col){
+  var seen={}, out=[];
+  col.cids.forEach(function(id){
+    CONFLICTS.forEach(function(c){ if(c.id===id) c.lnk.forEach(function(l){ if(!seen[l.u]){seen[l.u]=1; out.push(l);} }); });
+  });
+  GEN_LINKS.forEach(function(l){ if(!seen[l.u]){seen[l.u]=1; out.push(l);} });
+  return out;
+}
+
+function paintColumn(id){
+  var ui=colUI[id]; if(!ui) return;
+  var n=NEWS[id];
+  var visible = n ? n.items.filter(function(it){ return isNaN(it.ms) || ageMin(it.ms) <= TF_HOURS*60 || !n.live; }) : [];
+  ui.cnt.textContent = n ? visible.length : '…';
+  ui.badge.textContent = !n ? '…' : (n.live ? '● LIVE' : 'SNAPSHOT');
+  ui.badge.style.animation = (n && n.live) ? '' : 'none';
+  ui.badge.style.background = (n && !n.live) ? 'var(--t3)' : '';
+  if(colTab[id]!==0) return;
+
+  var c=ui.content; c.innerHTML='';
+  if(!n){ c.innerHTML="<div class='x-load'>"+t('loading')+"</div>"; return; }
+  if(!n.live){ var w=document.createElement('div'); w.className='x-fail'; w.textContent=t('snapshot'); c.appendChild(w); }
+  if(!visible.length){ var e=document.createElement('div'); e.className='x-load'; e.textContent=t('empty_tf'); c.appendChild(e); return; }
+  visible.forEach(function(it){
+    var a=document.createElement('a'); a.className='ni'; a.style.display='block';
+    a.href=safeUrl(it.u); a.target='_blank'; a.rel='noopener';
+    var src=document.createElement('div'); src.className='ni-src'; src.textContent=it.s;
+    if(it.al){
+      var tg=document.createElement('span'); tg.className='at'; tg.textContent=it.al;
+      tg.style.color = it.al==='ALERT' ? '#e5334a' : '#e07030';
+      tg.style.background = it.al==='ALERT' ? 'rgba(229,51,74,.2)' : 'rgba(224,112,48,.2)';
+      src.appendChild(tg);
+    }
+    var ti=document.createElement('div'); ti.className='ni-title'; ti.textContent=L10(it.t);
+    var tm=document.createElement('div'); tm.className='ni-time'; tm.textContent=agoStr(it.ms);
+    a.appendChild(src); a.appendChild(ti); a.appendChild(tm);
+    c.appendChild(a);
+  });
+  if(n.live && LANG==='es'){ var nt=document.createElement('div'); nt.className='x-fail'; nt.textContent=t('en_note'); c.appendChild(nt); }
+}
+
 function rebuildGrid(){
   var grid=document.getElementById('feed-grid'); grid.innerHTML='';
   FC.forEach(function(col){
+    if(colTab[col.id]==null) colTab[col.id]=0;
     var fc=document.createElement('div'); fc.className='fc';
 
     var hdr=document.createElement('div'); hdr.className='fc-hdr';
-    hdr.innerHTML="<span class='fc-title' style='color:"+col.c+"'>"+(col.title[LANG]||col.title.en)+"</span>"+
-      "<span class='fc-live'>● LIVE</span><span class='fc-cnt'>"+col.news.length+"</span>";
+    hdr.innerHTML="<span class='fc-title' style='color:"+col.c+"'>"+esc(L10(col.title))+"</span>"+
+      "<span class='fc-live'>…</span><span class='fc-cnt'>…</span>";
     fc.appendChild(hdr);
 
     var tabs=document.createElement('div'); tabs.className='fc-tabs';
     var content=document.createElement('div');
-
-    var tabLabels=[t('tab_news'), t('tab_osint'), t('tab_sources')];
+    colUI[col.id]={content:content, badge:hdr.querySelector('.fc-live'), cnt:hdr.querySelector('.fc-cnt')};
 
     function showTab(ti){
+      colTab[col.id]=ti;
+      if(ti===0){ paintColumn(col.id); return; }
       content.innerHTML='';
-      if(ti===0){
-        col.news.forEach(function(item){
-          var a=document.createElement('div'); a.className='ni';
-          var agoStr = LANG==='es' ? 'hace '+item.ts : item.ts+' ago';
-          a.innerHTML="<div class='ni-src'>"+item.src+
-            (item.al?"<span class='at' style='color:"+item.alc+";background:"+item.alb+"'>"+item.al+"</span>":'')+
-            "</div><div class='ni-title'>"+(item.t[LANG]||item.t.en)+"</div>"+
-            "<div class='ni-time'>"+agoStr+"</div>";
-          content.appendChild(a);
+      if(ti===1){
+        var note=document.createElement('div'); note.className='x-fail'; note.textContent=t('x_note'); content.appendChild(note);
+        colHandles(col).forEach(function(h){
+          var d=document.createElement('div'); d.className='xi';
+          d.innerHTML="<div class='xi-top'><a class='xi-h' href='https://x.com/"+esc(h)+"' target='_blank' rel='noopener'>@"+esc(h)+"</a></div>"+
+            "<a class='xi-lnk' href='https://x.com/"+esc(h)+"' target='_blank' rel='noopener'>"+t('x_open')+"</a>";
+          content.appendChild(d);
         });
-      } else if(ti===1){
-        var sel=document.createElement('div'); sel.className='x-sel';
-        var area=document.createElement('div');
-        col.xl.forEach(function(h,ai){
-          var btn=document.createElement('button');
-          btn.className='xb'+(ai===0?' on':''); btn.textContent='@'+h;
-          btn.onclick=function(){
-            sel.querySelectorAll('.xb').forEach(function(b){b.classList.remove('on');}); btn.classList.add('on');
-            fetchX(h,area);
-          };
-          sel.appendChild(btn);
-        });
-        content.appendChild(sel); content.appendChild(area);
-        if(col.xl.length) fetchX(col.xl[0],area);
       } else {
-        var c2=null;
-        for(var i=0;i<CONFLICTS.length;i++){ if(CONFLICTS[i].id===col.id){c2=CONFLICTS[i];break;} }
         var wrap=document.createElement('div'); wrap.className='src-w';
-        if(c2) c2.lnk.forEach(function(lnk){
-          var a=document.createElement('a'); a.className='s-chip'; a.href=lnk.u; a.target='_blank'; a.rel='noopener';
+        colLinks(col).forEach(function(lnk){
+          var a=document.createElement('a'); a.className='s-chip'; a.href=safeUrl(lnk.u); a.target='_blank'; a.rel='noopener';
           a.style.cssText='color:'+lnk.c+';border-color:'+lnk.c+'40;background:'+lnk.c+'10;';
           a.textContent=lnk.l; wrap.appendChild(a);
         });
@@ -940,8 +1071,8 @@ function rebuildGrid(){
       }
     }
 
-    tabLabels.forEach(function(nm,ti){
-      var btn=document.createElement('button'); btn.className='fc-tab'+(ti===0?' on':''); btn.textContent=nm;
+    [t('tab_news'), t('tab_osint'), t('tab_sources')].forEach(function(nm,ti){
+      var btn=document.createElement('button'); btn.className='fc-tab'+(ti===colTab[col.id]?' on':''); btn.textContent=nm;
       btn.onclick=function(){
         tabs.querySelectorAll('.fc-tab').forEach(function(b){b.classList.remove('on');}); btn.classList.add('on');
         showTab(ti);
@@ -949,20 +1080,59 @@ function rebuildGrid(){
       tabs.appendChild(btn);
     });
 
-    fc.appendChild(tabs); fc.appendChild(content); showTab(0);
+    fc.appendChild(tabs); fc.appendChild(content);
     grid.appendChild(fc);
+    showTab(colTab[col.id]);
   });
 }
 
 // ══════════════════════════════════════════
-// TICKER
+// TICKER (titulares reales; el más reciente de cada columna)
 // ══════════════════════════════════════════
 function rebuildTicker(){
   var inner=document.getElementById('tk-inner');
-  var h=TICKERS.map(function(tk){
-    return "<span class='tk-i' onclick=\"window.open('"+tk.u+"','_blank')\">"+(tk.t[LANG]||tk.t.en)+"</span><span class='tk-s'>◆</span>";
-  }).join('');
-  inner.innerHTML=h+h;
+  var picks=[];
+  FC.forEach(function(col){
+    var n=NEWS[col.id]; if(!n) return;
+    var it=n.items.filter(function(x){ return !n.live || isNaN(x.ms) || ageMin(x.ms)<=TF_HOURS*60; });
+    it.slice(0,2).forEach(function(x){ picks.push(x); });
+  });
+  inner.innerHTML='';
+  if(!picks.length){ var s=document.createElement('span'); s.className='tk-i'; s.textContent=t('loading'); inner.appendChild(s); return; }
+  [0,1].forEach(function(){
+    picks.forEach(function(x){
+      var a=document.createElement('a'); a.className='tk-i'; a.href=safeUrl(x.u); a.target='_blank'; a.rel='noopener';
+      a.textContent=L10(x.t);
+      var sep=document.createElement('span'); sep.className='tk-s'; sep.textContent='◆';
+      inner.appendChild(a); inner.appendChild(sep);
+    });
+  });
+}
+
+
+// ══════════════════════════════════════════
+// SUSCRIPCIÓN — webhook n8n → Google Sheets (Drive)
+// ══════════════════════════════════════════
+var SUBSCRIBE_URL = 'https://fedeandino.app.n8n.cloud/webhook/sala-subscribe';
+function openSub(){ document.getElementById('sub-modal').classList.add('open'); setTimeout(function(){ document.getElementById('sub-email').focus(); },50); }
+function closeSub(){ document.getElementById('sub-modal').classList.remove('open'); }
+document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeSub(); });
+function submitSub(ev){
+  ev.preventDefault();
+  var msg=document.getElementById('sub-msg'), go=document.getElementById('sub-go');
+  var email=document.getElementById('sub-email').value.trim();
+  var consent=document.getElementById('sub-consent').checked;
+  var topics=[].slice.call(document.querySelectorAll('.sub-topic:checked')).map(function(c){return c.value;});
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || !consent || !topics.length){ msg.className='err'; msg.textContent=t('sub_bad'); return false; }
+  go.disabled=true; msg.className=''; msg.textContent='…';
+  fetch(SUBSCRIBE_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+    email:email, name:document.getElementById('sub-name').value.trim(), lang:LANG, topics:topics,
+    consent:true, website:document.getElementById('sub-hp').value, source:location.hostname||'monitorsala.lat'
+  })}).then(function(r){ if(!r.ok) throw new Error('http '+r.status); return r.json(); })
+    .then(function(j){ if(!j.ok) throw new Error('rejected'); msg.className='ok'; msg.textContent=t('sub_ok'); document.getElementById('sub-form').reset(); document.querySelectorAll('.sub-topic').forEach(function(c){c.checked=true;}); })
+    .catch(function(){ msg.className='err'; msg.textContent=t('sub_err'); })
+    .then(function(){ go.disabled=false; });
+  return false;
 }
 
 // ══════════════════════════════════════════
@@ -975,7 +1145,6 @@ function initClock(){
       String(n.getUTCHours()).padStart(2,'0')+':'+
       String(n.getUTCMinutes()).padStart(2,'0')+':'+
       String(n.getUTCSeconds()).padStart(2,'0')+' UTC';
-    if(Math.random()<.002){ var e=document.getElementById('alcnt'); if(e) e.textContent=+e.textContent+1; }
     setTimeout(tick,1000);
   })();
 }
@@ -993,8 +1162,13 @@ window.addEventListener('load',function(){
   rebuildInstability();
   rebuildGrid();
   rebuildTicker();
+  updateKPIs();
   initClock();
+  refreshAll();
+  setInterval(refreshAll, REFRESH_MS);
+  setInterval(function(){ FC.forEach(function(c){ paintColumn(c.id); }); }, 60000); // refresca "hace Xm"
 });
+
 </script>
 </body>
 </html>

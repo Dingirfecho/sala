@@ -1,79 +1,33 @@
 # SALA — Siguiendo Atentamente Los Acontecimientos
 
-**Dashboard de inteligencia para conflictos y situaciones geopolíticas globales**
+**Monitor OSINT de conflictos y situaciones geopolíticas globales** · 🔗 https://monitorsala.lat
 
-🔗 [Ver en vivo → GitHub Pages](https://TU-USUARIO.github.io/sala/)
+Página única (`index.html`, sin build) publicada en GitHub Pages con dominio propio (`CNAME`).
 
----
+## Qué trae
 
-## ¿Qué es SALA?
+- **Noticias en vivo** en 6 columnas (Mundo, Américas, Europa, MENA, África, Asia) vía RSS. El navegador las pide a través de proxies CORS (rss2json → allorigins → corsproxy) y refresca cada 10 min. Si todo falla, muestra una captura estática.
+- **Mapa Leaflet** con capas activables, filtro temporal y popups por conflicto.
+- **KPIs e índice global** calculados a partir de los datos (`CONFLICTS`), sin cifras inventadas.
+- **Bilingüe ES/EN**, ticker, reloj UTC, fuentes OSINT y webcams (enlaces).
+- **Suscripción** a novedades e informes (ver abajo).
 
-SALA es un dashboard de inteligencia de fuentes abiertas (OSINT) para el seguimiento de conflictos armados, tensiones geopolíticas y situaciones de crisis a nivel mundial. Diseñado con estética de sala de operaciones militares.
+## Actualizar los datos editoriales
 
-## Características
+En el `<script>` de `index.html`:
 
-- **🗺️ Mapa mundial interactivo** con 23+ conflictos y situaciones activas geolocalizadas
-- **🏷️ Tags filtrables** — GUERRA / CRISIS / TENSIÓN / NAVAL / AÉREO / CYBER / NUCLEAR
-- **📰 12 fuentes de noticias RSS** — Al Jazeera, BBC, CNN, Reuters, AP, ISW, Bellingcat y más
-- **🔍 14 cuentas OSINT/SIGINT/HUMINT** verificadas en X/Twitter
-- **🛩️ 12 trackers en tiempo real** — MarineTraffic, ADS-B Exchange, LiveUAMap, DeepStateMap, Sentinel Hub
-- **📊 Índice de tensión** por región geográfica
-- **📡 Ticker de últimas novedades** en tiempo real
-- **🕐 Reloj UTC** en la barra superior
+1. Editar `CONFLICTS` (cada entrada tiene `upd: 'AAAA-MM-DD'`). Pasados 30 días (`STALE_DAYS`) aparece la etiqueta **DATO ANTIGUO**.
+2. Actualizar `DATA_REVIEW` con la fecha de la última revisión.
 
-## Deploy en GitHub Pages
+## Suscripción (n8n + Google Drive)
 
-1. Fork o clonar este repositorio
-2. Ir a **Settings → Pages**
-3. Source: **Deploy from branch → main → / (root)**
-4. El sitio estará disponible en `https://TU-USUARIO.github.io/sala/`
+Formulario modal → `POST` JSON al webhook de n8n (`SUBSCRIBE_URL` en el script) → validación (email, consentimiento, honeypot `website`) → fila en la planilla **"SALA — Suscriptores"** (Google Sheets en Drive), sin duplicados por email.
 
-## Estructura
+Campos: `email, name, lang, topics, source, consent, website`.
+Columnas de la planilla: `timestamp, email, nombre, idioma, intereses, fuente, consentimiento, estado`.
 
-```
-sala/
-├── index.html      # App completa (HTML + CSS + JS en un archivo)
-├── conflicts.json  # (opcional) Datos de conflictos externos
-└── README.md
-```
+Requisito: la cuenta de Google del credencial de n8n debe tener acceso de editor a la planilla. Todo envío de novedades debe incluir un enlace de baja (poner `estado = baja` en la fila).
 
-## Agregar/Actualizar Conflictos
+## Deploy
 
-Editar el array `conflicts` en `index.html`:
-
-```javascript
-{ 
-  id: 24, 
-  title: "Nombre del conflicto", 
-  region: "Región geográfica", 
-  lat: 0.0, 
-  lng: 0.0, 
-  tag: "war",        // war | crisis | tension | naval | air | cyber | nuclear
-  intensity: 75,     // 0-100
-  desc: "Descripción del conflicto.", 
-  updated: "2025-03-01" 
-}
-```
-
-## Fuentes de Datos
-
-- **ACLED** — Armed Conflict Location & Event Data Project
-- **ISW** — Institute for the Study of War
-- **UNOCHA** — UN Office for the Coordination of Humanitarian Affairs
-- **Global Conflict Tracker** — CFR
-
-## Próximas Funcionalidades
-
-- [ ] Integración RSS real via proxy CORS (AllOrigins / rss2json)
-- [ ] Carga dinámica desde `conflicts.json`
-- [ ] Filtro por fecha de último update
-- [ ] Modo oscuro/claro
-- [ ] Exportar a PDF/imagen
-- [ ] Alertas por keyword en feeds
-
-## Créditos
-
-Desarrollado para uso académico y de inteligencia abierta. Todas las fuentes son públicas y abiertas (OSINT).
-
----
-*Federico Andino — [fedeandino.com](https://www.fedeandino.com)*
+Settings → Pages → Deploy from branch → `main` / root.
