@@ -23,8 +23,8 @@ En el `<script>` de `index.html`:
 
 Formulario modal → `POST` JSON al webhook de n8n (`SUBSCRIBE_URL` en el script) → validación (email, consentimiento, honeypot `website`) → fila en la planilla **"SALA — Suscriptores"** (Google Sheets en Drive), sin duplicados por email.
 
-Campos: `email, name, lang, topics, source, consent, website`.
-Columnas de la planilla: `timestamp, email, nombre, idioma, intereses, fuente, consentimiento, estado`.
+Campos: `email, name, lang, topics, whatsapp (opcional), source, consent, website`.
+Columnas de la planilla: `timestamp, email, nombre, idioma, intereses, fuente, consentimiento, estado, whatsapp`.
 
 Requisito: la cuenta de Google del credencial de n8n debe tener acceso de editor a la planilla. Todo envío de novedades debe incluir un enlace de baja (poner `estado = baja` en la fila).
 
